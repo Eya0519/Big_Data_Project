@@ -5,7 +5,7 @@ from werkzeug.exceptions import RequestEntityTooLarge
 
 from . import extensions
 from .config import Config
-from .routes import api, health, search, upload
+from .routes import api, docs, health, search, upload
 
 
 def create_app():
@@ -25,4 +25,5 @@ def create_app():
     app.register_blueprint(upload.bp)
     app.register_blueprint(search.bp)
     app.register_blueprint(api.bp)
+    app.register_blueprint(docs.bp)                          
     return app

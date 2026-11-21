@@ -1,0 +1,569 @@
+openapi: 3.0.3
+info:
+  title: Security Monitor API
+  version: 0.4.0
+  description: |
+    API backend de la plateforme de monitoring de sécurité et d'authentification (Scénario C).
+
+    Les fichiers de logs CSV ou JSON sont validés, déposés dans le dossier surveillé par Logstash,
+    puis indexés dans Elasticsearch. MongoDB conserve les métadonnées des imports et l'historique
+    des recherches. Redis met en cache les recherches et les statistiques.
+servers:
+  - url: /
+tags:
+  - name: Santé
+    description: État des services
+  - name: Import
+    description: Import et suivi des fichiers de logs
+  - name: Recherche
+    description: Recherche d'événements et historique des recherches
+  - name: Logs
+    description: Consultation des événements
+  - name: Statistiques
+    description: Indicateurs pour le tableau de bord
+
+paths:
+  /health:
+    get:
+      tags: [Santé]
+      summary: État des services
+      description: Teste la connexion à Elasticsearch, MongoDB et Redis et renvoie la latence de chacun.
+      responses:
+        "200":
+          description: Tous les services répondent.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Health"
+        "503":
+          description: Au moins un service ne répond pas (état dégradé).
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Health"
+
+  /upload:
+    post:
+      tags: [Import]
+      summary: Importer un fichier de logs
+      description: |
+        Valide le fichier (extension, en-tête, colonnes, dates, adresses IP), le dépose de façon atomique
+        dans le dossier surveillé par Logstash et crée un enregistrement de suivi dans MongoDB (statut `pending`).
+        Les fichiers JSON doivent contenir un objet par ligne (format NDJSON).
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: Fichier .csv ou .json
+      responses:
+        "201":
+          description: Fichier accepté, ingestion en cours.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UploadAccepted"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "413":
+          description: Fichier trop volumineux (limite de 100 Mo).
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "415":
+          description: Extension non supportée.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "422":
+          description: Contenu invalide, avec le détail des erreurs par ligne.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "503":
+          $ref: "#/components/responses/Unavailable"
+
+  /api/v1/files:
+    get:
+      tags: [Import]
+      summary: Historique des imports
+      description: Les 50 derniers imports, avec leur statut mis à jour à chaque consultation.
+      responses:
+        "200":
+          description: Liste des fichiers importés.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  files:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/FileRecord"
+
+  /api/v1/files/{file_id}:
+    get:
+      tags: [Import]
+      summary: Détail et statut d'un import
+      parameters:
+        - name: file_id
+          in: path
+          required: true
+          description: Identifiant renvoyé par POST /upload (champ id).
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Détail du fichier importé.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FileRecord"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /search:
+    get:
+      tags: [Recherche]
+      summary: Rechercher des événements
+      description: |
+        Recherche avec filtres, tri et pagination. Le résultat est mis en cache dans Redis (60 secondes)
+        et chaque recherche de la page 1 est enregistrée dans l'historique MongoDB.
+      parameters:
+        - $ref: "#/components/parameters/Q"
+        - $ref: "#/components/parameters/Ip"
+        - $ref: "#/components/parameters/User"
+        - $ref: "#/components/parameters/Type"
+        - $ref: "#/components/parameters/Result"
+        - $ref: "#/components/parameters/Level"
+        - $ref: "#/components/parameters/Service"
+        - $ref: "#/components/parameters/From"
+        - $ref: "#/components/parameters/To"
+        - $ref: "#/components/parameters/Page"
+        - $ref: "#/components/parameters/Size"
+        - $ref: "#/components/parameters/Sort"
+        - $ref: "#/components/parameters/Order"
+      responses:
+        "200":
+          description: Page de résultats.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SearchResult"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "503":
+          $ref: "#/components/responses/Unavailable"
+
+  /api/v1/searches:
+    get:
+      tags: [Recherche]
+      summary: Historique des recherches
+      description: Les 20 dernières recherches enregistrées dans MongoDB.
+      responses:
+        "200":
+          description: Historique.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  searches:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/SearchHistoryItem"
+
+  /api/v1/logs:
+    get:
+      tags: [Logs]
+      summary: Liste paginée des événements
+      description: Mêmes filtres, tri et pagination que /search, sans enregistrement dans l'historique.
+      parameters:
+        - $ref: "#/components/parameters/Q"
+        - $ref: "#/components/parameters/Ip"
+        - $ref: "#/components/parameters/User"
+        - $ref: "#/components/parameters/Type"
+        - $ref: "#/components/parameters/Result"
+        - $ref: "#/components/parameters/Level"
+        - $ref: "#/components/parameters/Service"
+        - $ref: "#/components/parameters/From"
+        - $ref: "#/components/parameters/To"
+        - $ref: "#/components/parameters/Page"
+        - $ref: "#/components/parameters/Size"
+        - $ref: "#/components/parameters/Sort"
+        - $ref: "#/components/parameters/Order"
+      responses:
+        "200":
+          description: Page de résultats.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SearchResult"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "503":
+          $ref: "#/components/responses/Unavailable"
+
+  /api/v1/logs/{log_id}:
+    get:
+      tags: [Logs]
+      summary: Détail d'un événement
+      parameters:
+        - name: log_id
+          in: path
+          required: true
+          description: Identifiant d'un événement (champ id renvoyé par /search ou /api/v1/logs).
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Événement complet, y compris la géolocalisation.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LogDetail"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "503":
+          $ref: "#/components/responses/Unavailable"
+
+  /api/v1/stats:
+    get:
+      tags: [Statistiques]
+      summary: Statistiques globales
+      description: |
+        Indicateurs du tableau de bord : totaux, taux de réussite des authentifications, répartition par gravité,
+        IP avec le plus d'échecs, échecs par pays, événements par jour. Mis en cache 30 secondes.
+      responses:
+        "200":
+          description: Statistiques.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Stats"
+        "503":
+          $ref: "#/components/responses/Unavailable"
+
+components:
+  parameters:
+    Q:
+      name: q
+      in: query
+      description: Texte libre, recherché dans la description, l'utilisateur, la ressource, le service et le type.
+      schema:
+        type: string
+    Ip:
+      name: ip
+      in: query
+      description: Adresse IP ou plage CIDR (par exemple 41.226.10.0/24).
+      schema:
+        type: string
+    User:
+      name: user
+      in: query
+      description: Nom d'utilisateur exact.
+      schema:
+        type: string
+    Type:
+      name: type
+      in: query
+      description: Type d'événement exact (par exemple authentication).
+      schema:
+        type: string
+    Result:
+      name: result
+      in: query
+      description: Résultat exact.
+      schema:
+        type: string
+        enum: [succes, echec]
+    Level:
+      name: level
+      in: query
+      description: Niveau de gravité exact.
+      schema:
+        type: string
+        enum: [faible, moyen, eleve]
+    Service:
+      name: service
+      in: query
+      description: Service exact.
+      schema:
+        type: string
+    From:
+      name: from
+      in: query
+      description: Début de période (AAAA-MM-JJ ou ISO 8601).
+      schema:
+        type: string
+    To:
+      name: to
+      in: query
+      description: Fin de période (AAAA-MM-JJ, la journée entière est incluse, ou ISO 8601).
+      schema:
+        type: string
+    Page:
+      name: page
+      in: query
+      description: Numéro de page (page multipliée par size, 10 000 au maximum).
+      schema:
+        type: integer
+        minimum: 1
+        default: 1
+    Size:
+      name: size
+      in: query
+      description: Résultats par page.
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 50
+    Sort:
+      name: sort
+      in: query
+      description: Champ de tri.
+      schema:
+        type: string
+        enum: [timestamp, ip, user, type, result, level, service]
+        default: timestamp
+    Order:
+      name: order
+      in: query
+      description: Sens du tri.
+      schema:
+        type: string
+        enum: [asc, desc]
+        default: desc
+
+  responses:
+    BadRequest:
+      description: Requête invalide, avec un message explicite.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    NotFound:
+      description: Ressource introuvable.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    Unavailable:
+      description: Service momentanément indisponible.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+
+  schemas:
+    Error:
+      type: object
+      properties:
+        error:
+          type: string
+        details:
+          type: array
+          description: Détail des erreurs de validation (dix au maximum).
+          items:
+            type: string
+    Health:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [healthy, degraded]
+        services:
+          type: object
+          additionalProperties:
+            $ref: "#/components/schemas/ServiceState"
+    ServiceState:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [up, down]
+        latency_ms:
+          type: number
+        error:
+          type: string
+    FileRecord:
+      type: object
+      properties:
+        id:
+          type: string
+        original_name:
+          type: string
+        stored_name:
+          type: string
+        format:
+          type: string
+          enum: [csv, json]
+        size_bytes:
+          type: integer
+        uploaded_at:
+          type: string
+        status:
+          type: string
+          enum: [pending, processing, indexed, partial, failed]
+        rows_expected:
+          type: integer
+        rows_indexed:
+          type: integer
+        rows_errors:
+          type: integer
+    UploadAccepted:
+      type: object
+      properties:
+        message:
+          type: string
+        file:
+          $ref: "#/components/schemas/FileRecord"
+        preview:
+          type: array
+          description: Les dix premières lignes du fichier.
+          items:
+            type: object
+            additionalProperties: true
+        status_url:
+          type: string
+    LogEvent:
+      type: object
+      properties:
+        id:
+          type: string
+        timestamp:
+          type: string
+        ip_source:
+          type: string
+        utilisateur:
+          type: string
+        type_evenement:
+          type: string
+        resultat:
+          type: string
+        niveau:
+          type: string
+        ressource:
+          type: string
+        service:
+          type: string
+        description:
+          type: string
+        pays:
+          type: string
+        source_file:
+          type: string
+    SearchResult:
+      type: object
+      properties:
+        total:
+          type: integer
+        page:
+          type: integer
+        size:
+          type: integer
+        pages:
+          type: integer
+        took_ms:
+          type: integer
+        cached:
+          type: boolean
+        results:
+          type: array
+          items:
+            $ref: "#/components/schemas/LogEvent"
+    SearchHistoryItem:
+      type: object
+      properties:
+        id:
+          type: string
+        params:
+          type: object
+          additionalProperties: true
+        total:
+          type: integer
+        searched_at:
+          type: string
+    LogDetail:
+      type: object
+      properties:
+        id:
+          type: string
+        index:
+          type: string
+        event:
+          type: object
+          additionalProperties: true
+    Bucket:
+      type: object
+      properties:
+        key:
+          type: string
+        count:
+          type: integer
+    Stats:
+      type: object
+      properties:
+        generated_at:
+          type: string
+        cached:
+          type: boolean
+        totals:
+          type: object
+          properties:
+            events:
+              type: integer
+            today:
+              type: integer
+            high_severity:
+              type: integer
+            failed_auth:
+              type: integer
+        files:
+          type: object
+          properties:
+            total:
+              type: integer
+            by_status:
+              type: object
+              additionalProperties:
+                type: integer
+        auth_success_rate:
+          type: number
+          nullable: true
+          description: Pourcentage d'authentifications réussies.
+        by_level:
+          type: array
+          items:
+            $ref: "#/components/schemas/Bucket"
+        top_failed_ips:
+          type: array
+          items:
+            $ref: "#/components/schemas/Bucket"
+        failed_auth_by_country:
+          type: array
+          items:
+            $ref: "#/components/schemas/Bucket"
+        events_per_day:
+          type: array
+          items:
+            type: object
+            properties:
+              date:
+                type: string
+              count:
+                type: integer

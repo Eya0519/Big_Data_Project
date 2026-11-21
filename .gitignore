@@ -6,3 +6,4 @@ data/json/*
 !data/csv/.gitkeep
 !data/json/.gitkeep
 data/.tmp/
+.pytest_cache/
