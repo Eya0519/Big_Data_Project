@@ -1,15 +1,20 @@
 openapi: 3.0.3
 info:
   title: Security Monitor API
-  version: 0.4.0
+  version: 0.5.0
   description: |
     API backend de la plateforme de monitoring de sécurité et d'authentification (Scénario C).
 
     Les fichiers de logs CSV ou JSON sont validés, déposés dans le dossier surveillé par Logstash,
     puis indexés dans Elasticsearch. MongoDB conserve les métadonnées des imports et l'historique
     des recherches. Redis met en cache les recherches et les statistiques.
+
+    L'accès à l'API demande une connexion (POST /login, cookie de session). Deux rôles existent :
+    `analyst` (consultation, import, recherche) et `admin` (en plus, gestion des comptes).
 servers:
   - url: /
+security:
+  - cookieAuth: []
 tags:
   - name: Santé
     description: État des services
@@ -21,12 +26,144 @@ tags:
     description: Consultation des événements
   - name: Statistiques
     description: Indicateurs pour le tableau de bord
+  - name: Authentification
+    description: Connexion, session et gestion des comptes
 
 paths:
+  /login:
+    post:
+      tags: [Authentification]
+      summary: Ouvrir une session
+      description: |
+        Vérifie l'e-mail et le mot de passe, puis ouvre une session (cookie `session`). Le message d'erreur
+        est identique pour un e-mail inconnu et un mauvais mot de passe. Après 5 échecs consécutifs depuis la
+        même adresse IP pour le même e-mail, la connexion est refusée pendant 15 minutes.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Credentials"
+      responses:
+        "200":
+          description: Connexion réussie ; le cookie de session est renvoyé.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  user:
+                    $ref: "#/components/schemas/User"
+        "401":
+          description: Identifiants invalides.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "429":
+          description: Trop de tentatives échouées, réessayer dans 15 minutes.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "503":
+          $ref: "#/components/responses/Unavailable"
+
+  /logout:
+    post:
+      tags: [Authentification]
+      summary: Fermer la session
+      responses:
+        "200":
+          description: Session fermée.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /api/v1/me:
+    get:
+      tags: [Authentification]
+      summary: Compte connecté
+      responses:
+        "200":
+          description: E-mail et rôle du compte connecté.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /api/v1/users:
+    get:
+      tags: [Authentification]
+      summary: Liste des comptes (administrateur)
+      description: Réservé au rôle `admin`. Les mots de passe ne sont jamais renvoyés.
+      responses:
+        "200":
+          description: Liste des comptes.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  users:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/User"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "503":
+          $ref: "#/components/responses/Unavailable"
+    post:
+      tags: [Authentification]
+      summary: Créer un compte (administrateur)
+      description: Réservé au rôle `admin`. Le mot de passe contient au moins 8 caractères.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NewUser"
+      responses:
+        "201":
+          description: Compte créé.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  user:
+                    $ref: "#/components/schemas/User"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "409":
+          description: Un compte existe déjà avec cet e-mail.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "503":
+          $ref: "#/components/responses/Unavailable"
+
   /health:
     get:
       tags: [Santé]
       summary: État des services
+      security: []
       description: Teste la connexion à Elasticsearch, MongoDB et Redis et renvoie la latence de chacun.
       responses:
         "200":
@@ -63,6 +200,8 @@ paths:
                   format: binary
                   description: Fichier .csv ou .json
       responses:
+        "401":
+          $ref: "#/components/responses/Unauthorized"
         "201":
           description: Fichier accepté, ingestion en cours.
           content:
@@ -98,6 +237,8 @@ paths:
       summary: Historique des imports
       description: Les 50 derniers imports, avec leur statut mis à jour à chaque consultation.
       responses:
+        "401":
+          $ref: "#/components/responses/Unauthorized"
         "200":
           description: Liste des fichiers importés.
           content:
@@ -122,6 +263,8 @@ paths:
           schema:
             type: string
       responses:
+        "401":
+          $ref: "#/components/responses/Unauthorized"
         "200":
           description: Détail du fichier importé.
           content:
@@ -155,6 +298,8 @@ paths:
         - $ref: "#/components/parameters/Sort"
         - $ref: "#/components/parameters/Order"
       responses:
+        "401":
+          $ref: "#/components/responses/Unauthorized"
         "200":
           description: Page de résultats.
           content:
@@ -172,6 +317,8 @@ paths:
       summary: Historique des recherches
       description: Les 20 dernières recherches enregistrées dans MongoDB.
       responses:
+        "401":
+          $ref: "#/components/responses/Unauthorized"
         "200":
           description: Historique.
           content:
@@ -204,6 +351,8 @@ paths:
         - $ref: "#/components/parameters/Sort"
         - $ref: "#/components/parameters/Order"
       responses:
+        "401":
+          $ref: "#/components/responses/Unauthorized"
         "200":
           description: Page de résultats.
           content:
@@ -227,6 +376,8 @@ paths:
           schema:
             type: string
       responses:
+        "401":
+          $ref: "#/components/responses/Unauthorized"
         "200":
           description: Événement complet, y compris la géolocalisation.
           content:
@@ -248,6 +399,8 @@ paths:
         Indicateurs du tableau de bord : totaux, taux de réussite des authentifications, répartition par gravité,
         IP avec le plus d'échecs, échecs par pays, événements par jour. Mis en cache 30 secondes.
       responses:
+        "401":
+          $ref: "#/components/responses/Unauthorized"
         "200":
           description: Statistiques.
           content:
@@ -258,6 +411,15 @@ paths:
           $ref: "#/components/responses/Unavailable"
 
 components:
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: session
+      description: |
+        Cookie de session obtenu par POST /login. Dans Swagger UI, ouvrir d'abord la page /login dans le même
+        navigateur : le cookie est alors envoyé automatiquement à chaque « Try it out ». Dans Postman, envoyer
+        d'abord la requête POST /login.
   parameters:
     Q:
       name: q
@@ -350,6 +512,18 @@ components:
         default: desc
 
   responses:
+    Unauthorized:
+      description: Authentification requise (aucune session valide).
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    Forbidden:
+      description: Droits insuffisants pour cette route.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
     BadRequest:
       description: Requête invalide, avec un message explicite.
       content:
@@ -370,6 +544,41 @@ components:
             $ref: "#/components/schemas/Error"
 
   schemas:
+    Credentials:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          example: admin@securelog.local
+        password:
+          type: string
+          format: password
+    User:
+      type: object
+      properties:
+        id:
+          type: string
+        email:
+          type: string
+        role:
+          type: string
+          enum: [admin, analyst]
+        created_at:
+          type: string
+    NewUser:
+      type: object
+      required: [email, password, role]
+      properties:
+        email:
+          type: string
+        password:
+          type: string
+          format: password
+          minLength: 8
+        role:
+          type: string
+          enum: [admin, analyst]
     Error:
       type: object
       properties:
