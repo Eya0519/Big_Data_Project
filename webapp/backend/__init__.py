@@ -1,3 +1,4 @@
+"""Package backend : fabrique de l'application Flask (pattern « application factory »)."""
 import logging
 
 from flask import Flask, jsonify
@@ -5,25 +6,48 @@ from werkzeug.exceptions import RequestEntityTooLarge
 
 from . import extensions
 from .config import Config
-from .routes import api, docs, health, search, upload
+from .routes import api, auth, docs, health, search, upload
+from .security import init_security
+from .services import auth as auth_svc
 
 
-def create_app():
+def create_app(overrides=None):
+    """Crée et configure l'application Flask.
+
+    Étapes : journalisation, chargement de la configuration, vérification de la clé de session,
+    connexion à Elasticsearch, MongoDB et Redis (avec un test de connectivité au démarrage),
+    création des comptes initiaux, contrôle d'accès global, gestion de l'erreur « fichier trop
+    volumineux », puis enregistrement des blueprints (groupes de routes).
+
+    ``overrides`` (tests uniquement) remplace des valeurs de configuration ; avec ``TESTING``,
+    aucune connexion réelle n'est ouverte : les tests injectent leurs propres clients.
+    """
     logging.basicConfig(level=logging.INFO,
                         format="%(asctime)s %(levelname)s %(name)s: %(message)s")
     app = Flask(__name__)
     app.config.from_object(Config)
-    extensions.init_clients(app.config)
-    extensions.ping_all()
+    app.config.update(overrides or {})
+    if not app.config["SECRET_KEY"]:
+        raise RuntimeError("SECRET_KEY manquant : définissez-le dans le fichier .env.")
+    if not app.config.get("TESTING"):
+        extensions.init_clients(app.config)
+        extensions.ping_all()
+        try:
+            auth_svc.seed_users(app.config)
+        except Exception as exc:
+            logging.getLogger(__name__).warning("user seeding skipped: %s", type(exc).__name__)
+    init_security(app)
 
     @app.errorhandler(RequestEntityTooLarge)
     def too_large(_):
+        # Réponse JSON explicite quand un fichier dépasse MAX_CONTENT_LENGTH (100 Mo par défaut).
         limit = app.config["MAX_CONTENT_LENGTH"] // (1024 * 1024)
         return jsonify(error=f"Fichier trop volumineux (limite : {limit} Mo)."), 413
 
     app.register_blueprint(health.bp)
+    app.register_blueprint(auth.bp)
     app.register_blueprint(upload.bp)
     app.register_blueprint(search.bp)
     app.register_blueprint(api.bp)
-    app.register_blueprint(docs.bp)                          
+    app.register_blueprint(docs.bp)
     return app

@@ -99,6 +99,11 @@ services:
       REDIS_HOST: redis
       REDIS_PASSWORD: ${REDIS_PASSWORD}
       UPLOAD_DIR: /data
+      SECRET_KEY: ${SECRET_KEY}
+      ADMIN_EMAIL: ${ADMIN_EMAIL}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      ANALYST_EMAIL: ${ANALYST_EMAIL}
+      ANALYST_PASSWORD: ${ANALYST_PASSWORD}
     ports: ["8000:8000"]
     volumes: [./data:/data]          # read-write: Flask will save uploads here in week 4
     networks: [elk-net]

@@ -2,3 +2,5 @@
 -r scripts/requirements.txt
 pytest>=8
 requests>=2.31
+mongomock
+fakeredis

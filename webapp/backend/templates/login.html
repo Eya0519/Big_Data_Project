@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SecureLog – Connexion</title>
+  <style>
+    :root { --navy:#14213d; --blue:#3b82f6; --ink:#1e293b; --muted:#64748b; --line:#e2e8f0; --bad:#b91c1c; }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; display:flex; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; color:var(--ink); background:#f8fafc; }
+    .brand { flex:1; background:var(--navy); color:#fff; padding:48px; display:flex; flex-direction:column; justify-content:center; }
+    .brand .logo { font-weight:700; letter-spacing:.04em; font-size:1.1rem; margin-bottom:40px; }
+    .brand .logo span { color:var(--blue); }
+    .brand h1 { font-size:2rem; line-height:1.2; margin:0 0 16px; }
+    .brand p { color:#cbd5e1; max-width:420px; line-height:1.6; margin:0 0 28px; }
+    .brand .tag { align-self:flex-start; font-size:.8rem; padding:6px 12px; border:1px solid #334155; border-radius:999px; color:#cbd5e1; }
+    .panel { flex:1; display:flex; align-items:center; justify-content:center; padding:32px; }
+    form { width:100%; max-width:380px; }
+    h2 { margin:0 0 6px; font-size:1.6rem; }
+    .sub { color:var(--muted); margin:0 0 28px; }
+    label { display:block; font-size:.85rem; font-weight:600; margin:16px 0 6px; }
+    input { width:100%; padding:11px 12px; border:1px solid var(--line); border-radius:8px; font-size:1rem; background:#fff; }
+    input:focus { outline:2px solid var(--blue); outline-offset:1px; border-color:var(--blue); }
+    button { width:100%; margin-top:24px; padding:12px; border:0; border-radius:8px; background:var(--blue); color:#fff; font-size:1rem; font-weight:600; cursor:pointer; }
+    button:hover { background:#2563eb; }
+    .error { background:#fef2f2; color:var(--bad); border:1px solid #fecaca; padding:10px 12px; border-radius:8px; margin-bottom:8px; font-size:.9rem; }
+    .note { color:var(--muted); font-size:.8rem; text-align:center; margin-top:20px; }
+    @media (max-width:760px) { body { flex-direction:column; } .brand { padding:28px; flex:0; } .brand h1 { font-size:1.4rem; } .brand p, .brand .tag { display:none; } }
+  </style>
+</head>
+<body>
+  <section class="brand">
+    <div class="logo">SECURE<span>LOG</span></div>
+    <h1>Surveillez vos logs.<br>Protégez votre système.</h1>
+    <p>Une plateforme centralisée pour analyser les événements, suivre les activités et détecter les comportements suspects grâce à la stack ELK.</p>
+    <span class="tag">ELK Security Monitoring</span>
+  </section>
+  <section class="panel">
+    <form method="post" action="/login">
+      <h2>Bienvenue</h2>
+      <p class="sub">Connectez-vous à votre espace de surveillance.</p>
+      {% if error %}<div class="error" role="alert">{{ error }}</div>{% endif %}
+      <input type="hidden" name="next" value="{{ next_url }}">
+      <label for="email">Adresse e-mail</label>
+      <input id="email" name="email" type="email" value="{{ email }}" placeholder="exemple@entreprise.com" autocomplete="username" required autofocus>
+      <label for="password">Mot de passe</label>
+      <input id="password" name="password" type="password" placeholder="••••••••••••" autocomplete="current-password" required>
+      <button type="submit">Se connecter</button>
+      <p class="note">Accès réservé aux utilisateurs autorisés.</p>
+    </form>
+  </section>
+</body>
+</html>
