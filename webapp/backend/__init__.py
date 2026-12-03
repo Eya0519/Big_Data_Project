@@ -6,7 +6,7 @@ from werkzeug.exceptions import RequestEntityTooLarge
 
 from . import extensions
 from .config import Config
-from .routes import api, auth, docs, health, search, upload
+from .routes import api, auth, docs, health, pages, search, upload
 from .security import init_security
 from .services import auth as auth_svc
 
@@ -46,6 +46,7 @@ def create_app(overrides=None):
 
     app.register_blueprint(health.bp)
     app.register_blueprint(auth.bp)
+    app.register_blueprint(pages.bp)
     app.register_blueprint(upload.bp)
     app.register_blueprint(search.bp)
     app.register_blueprint(api.bp)

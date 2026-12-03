@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ title }} – SecureLog</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+</head>
+<body>
+  <aside class="sidebar" id="sidebar">
+    <div class="logo">SECURE<span>LOG</span></div>
+    <nav aria-label="Navigation principale">
+      <p class="nav-title">Principal</p>
+      <a href="/dashboard" class="{{ 'active' if active == 'dashboard' }}">Tableau de bord</a>
+      <a href="/import" class="{{ 'active' if active == 'import' }}">Importer des logs</a>
+      <a href="/recherche" class="{{ 'active' if active == 'search' }}">Recherche des logs</a>
+      <p class="nav-title">Sécurité</p>
+      <a href="/alertes" class="{{ 'active' if active == 'alerts' }}">Alertes</a>
+      <a href="/regles" class="{{ 'active' if active == 'rules' }}">Règles de sécurité</a>
+      <p class="nav-title">Compte</p>
+      <a href="/profil" class="{{ 'active' if active == 'profile' }}">Profil</a>
+      <form method="post" action="/logout" class="logout">
+        <button type="submit">Se déconnecter</button>
+      </form>
+    </nav>
+  </aside>
+  <div class="main">
+    <header class="topbar">
+      <button class="menu-btn" type="button" aria-label="Menu"
+              onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
+      <nav class="crumbs" aria-label="Fil d'Ariane">
+        <a href="/dashboard">Accueil</a>{% for c in crumbs %} / <span>{{ c }}</span>{% endfor %}
+      </nav>
+      <div class="who" title="{{ user_email }}">
+        <span>{{ role_label }}</span><span class="avatar" aria-hidden="true">{{ initial }}</span>
+      </div>
+    </header>
+    <main class="content">
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

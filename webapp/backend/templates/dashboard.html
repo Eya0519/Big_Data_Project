@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Tableau de bord</h1>
+<p class="sub">Vue générale de l'activité et de la sécurité du système.</p>
+<div id="error" class="error-box" role="alert" hidden></div>
+
+<section class="cards" aria-label="Indicateurs">
+  <div class="card"><span class="k">Événements analysés</span><strong id="k-events">–</strong><small id="k-events-sub" class="good"></small></div>
+  <div class="card"><span class="k">Gravité élevée</span><strong id="k-high">–</strong><small id="k-high-sub" class="muted"></small></div>
+  <div class="card"><span class="k">Fichiers importés</span><strong id="k-files">–</strong><small id="k-files-sub" class="good"></small></div>
+  <div class="card"><span class="k">Échecs d'authentification</span><strong id="k-fail">–</strong><small class="warn">Nécessitent une vérification</small></div>
+</section>
+
+<section class="grid2">
+  <div class="card panel"><h2>Évolution des événements</h2><div id="chart" class="chart" role="img" aria-label="Événements par jour"></div></div>
+  <div class="card panel"><h2>Alertes récentes</h2><ul id="alerts" class="alerts"><li class="muted">Chargement…</li></ul></div>
+</section>
+
+<section class="card panel">
+  <h2>Derniers événements</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Date</th><th>Type</th><th>Adresse IP</th><th>Utilisateur</th><th>Statut</th></tr></thead>
+      <tbody id="events"><tr><td colspan="5" class="muted">Chargement…</td></tr></tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>{% endblock %}

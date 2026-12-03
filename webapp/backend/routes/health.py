@@ -1,11 +1,13 @@
+"""Routes de base : page d'accueil et contrôle d'état des services (/health)."""
 import time
 
-from flask import Blueprint, jsonify
+from flask import Blueprint, jsonify, redirect
 
 from .. import extensions as ext
 
 bp = Blueprint("health", __name__)
 
+# Un test de connexion par service ; chacun renvoie True si le service répond.
 CHECKS = {
     "elasticsearch": lambda: ext.es.ping(),
     "mongodb": lambda: ext.mongo_client.admin.command("ping")["ok"] == 1.0,
@@ -15,11 +17,17 @@ CHECKS = {
 
 @bp.route("/")
 def home():
-    return "Security Monitor - Hello World"
+    """Racine du site : renvoie vers le tableau de bord (qui demande une connexion si besoin)."""
+    return redirect("/dashboard")
 
 
 @bp.route("/health")
 def health():
+    """Teste chaque service et renvoie son état et sa latence.
+
+    Réponse : 200 « healthy » si tous les services répondent, 503 « degraded » sinon.
+    Cette route est aussi utilisée par le health check Docker de l'application.
+    """
     services = {}
     for name, fn in CHECKS.items():
         start = time.perf_counter()
