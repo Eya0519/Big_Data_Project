@@ -5,7 +5,7 @@ from .. import extensions as ext
 
 log = logging.getLogger(__name__)
 
-FINAL = {"indexed", "partial", "failed"}
+FINAL = {"indexed"}
 TIMEOUT_SECONDS = 120
 
 

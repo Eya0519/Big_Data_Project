@@ -1,0 +1,1825 @@
+{
+	"info": {
+		"_postman_id": "f1ea71c3-1b39-4aa9-ab84-71f77dbe452a",
+		"name": "Security Monitor API",
+		"description": "API backend de la plateforme de monitoring de sécurité et d'authentification (Scénario C).\n\nLes fichiers de logs CSV ou JSON sont validés, déposés dans le dossier surveillé par Logstash,\npuis indexés dans Elasticsearch. MongoDB conserve les métadonnées des imports et l'historique\ndes recherches. Redis met en cache les recherches et les statistiques.\n",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "41698520"
+	},
+	"item": [
+		{
+			"name": "health",
+			"item": [
+				{
+					"name": "État des services",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/health",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"health"
+							]
+						},
+						"description": "Teste la connexion à Elasticsearch, MongoDB et Redis et renvoie la latence de chacun."
+					},
+					"response": [
+						{
+							"name": "Tous les services répondent.",
+							"originalRequest": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Accept",
+										"value": "application/json"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/health",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"health"
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"cookie": [],
+							"body": "{\n  \"status\": \"degraded\",\n  \"services\": {\n    \"key_0\": {\n      \"status\": \"up\",\n      \"latency_ms\": 8307.346971663317,\n      \"error\": \"string\"\n    }\n  }\n}"
+						},
+						{
+							"name": "Au moins un service ne répond pas (état dégradé).",
+							"originalRequest": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Accept",
+										"value": "application/json"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/health",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"health"
+									]
+								}
+							},
+							"status": "Service Unavailable",
+							"code": 503,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"cookie": [],
+							"body": "{\n  \"status\": \"degraded\",\n  \"services\": {\n    \"key_0\": {\n      \"status\": \"up\",\n      \"latency_ms\": 8307.346971663317,\n      \"error\": \"string\"\n    }\n  }\n}"
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "upload",
+			"item": [
+				{
+					"name": "Importer un fichier de logs",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "multipart/form-data"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "file",
+									"description": "Fichier .csv ou .json",
+									"type": "file",
+									"src": []
+								}
+							]
+						},
+						"url": {
+							"raw": "{{baseUrl}}/upload",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"upload"
+							]
+						},
+						"description": "Valide le fichier (extension, en-tête, colonnes, dates, adresses IP), le dépose de façon atomique\ndans le dossier surveillé par Logstash et crée un enregistrement de suivi dans MongoDB (statut `pending`).\nLes fichiers JSON doivent contenir un objet par ligne (format NDJSON).\n"
+					},
+					"response": [
+						{
+							"name": "Fichier accepté, ingestion en cours.",
+							"originalRequest": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "multipart/form-data"
+									},
+									{
+										"key": "Accept",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "formdata",
+									"formdata": [
+										{
+											"key": "file",
+											"description": "Fichier .csv ou .json",
+											"type": "file",
+											"src": []
+										}
+									]
+								},
+								"url": {
+									"raw": "{{baseUrl}}/upload",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"upload"
+									]
+								}
+							},
+							"status": "Created",
+							"code": 201,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"cookie": [],
+							"body": "{\n  \"message\": \"string\",\n  \"file\": {\n    \"id\": \"string\",\n    \"original_name\": \"string\",\n    \"stored_name\": \"string\",\n    \"format\": \"json\",\n    \"size_bytes\": 9403,\n    \"uploaded_at\": \"string\",\n    \"status\": \"indexed\",\n    \"rows_expected\": 761,\n    \"rows_indexed\": 1003,\n    \"rows_errors\": 3990\n  },\n  \"preview\": [\n    {\n      \"key_0\": 3547,\n      \"key_1\": false,\n      \"key_2\": \"string\"\n    },\n    {\n      \"key_0\": 1589\n    }\n  ],\n  \"status_url\": \"string\"\n}"
+						},
+						{
+							"name": "Requête invalide, avec un message explicite.",
+							"originalRequest": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "multipart/form-data"
+									},
+									{
+										"key": "Accept",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "formdata",
+									"formdata": [
+										{
+											"key": "file",
+											"description": "Fichier .csv ou .json",
+											"type": "file",
+											"src": []
+										}
+									]
+								},
+								"url": {
+									"raw": "{{baseUrl}}/upload",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"upload"
+									]
+								}
+							},
+							"status": "Bad Request",
+							"code": 400,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"cookie": [],
+							"body": "{\n  \"error\": \"string\",\n  \"details\": [\n    \"string\",\n    \"string\"\n  ]\n}"
+						},
+						{
+							"name": "Fichier trop volumineux (limite de 100 Mo).",
+							"originalRequest": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "multipart/form-data"
+									},
+									{
+										"key": "Accept",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "formdata",
+									"formdata": [
+										{
+											"key": "file",
+											"description": "Fichier .csv ou .json",
+											"type": "file",
+											"src": []
+										}
+									]
+								},
+								"url": {
+									"raw": "{{baseUrl}}/upload",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"upload"
+									]
+								}
+							},
+							"status": "Request Entity Too Large",
+							"code": 413,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"cookie": [],
+							"body": "{\n  \"error\": \"string\",\n  \"details\": [\n    \"string\",\n    \"string\"\n  ]\n}"
+						},
+						{
+							"name": "Extension non supportée.",
+							"originalRequest": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "multipart/form-data"
+									},
+									{
+										"key": "Accept",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "formdata",
+									"formdata": [
+										{
+											"key": "file",
+											"description": "Fichier .csv ou .json",
+											"type": "file",
+											"src": []
+										}
+									]
+								},
+								"url": {
+									"raw": "{{baseUrl}}/upload",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"upload"
+									]
+								}
+							},
+							"status": "Unsupported Media Type",
+							"code": 415,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"cookie": [],
+							"body": "{\n  \"error\": \"string\",\n  \"details\": [\n    \"string\",\n    \"string\"\n  ]\n}"
+						},
+						{
+							"name": "Contenu invalide, avec le détail des erreurs par ligne.",
+							"originalRequest": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "multipart/form-data"
+									},
+									{
+										"key": "Accept",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "formdata",
+									"formdata": [
+										{
+											"key": "file",
+											"description": "Fichier .csv ou .json",
+											"type": "file",
+											"src": []
+										}
+									]
+								},
+								"url": {
+									"raw": "{{baseUrl}}/upload",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"upload"
+									]
+								}
+							},
+							"status": "Unprocessable Entity (WebDAV) (RFC 4918)",
+							"code": 422,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"cookie": [],
+							"body": "{\n  \"error\": \"string\",\n  \"details\": [\n    \"string\",\n    \"string\"\n  ]\n}"
+						},
+						{
+							"name": "Service momentanément indisponible.",
+							"originalRequest": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "multipart/form-data"
+									},
+									{
+										"key": "Accept",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "formdata",
+									"formdata": [
+										{
+											"key": "file",
+											"description": "Fichier .csv ou .json",
+											"type": "file",
+											"src": []
+										}
+									]
+								},
+								"url": {
+									"raw": "{{baseUrl}}/upload",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"upload"
+									]
+								}
+							},
+							"status": "Service Unavailable",
+							"code": 503,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"cookie": [],
+							"body": "{\n  \"error\": \"string\",\n  \"details\": [\n    \"string\",\n    \"string\"\n  ]\n}"
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "api",
+			"item": [
+				{
+					"name": "v1",
+					"item": [
+						{
+							"name": "files",
+							"item": [
+								{
+									"name": "{file_id}",
+									"item": [
+										{
+											"name": "Détail et statut d'un import",
+											"request": {
+												"method": "GET",
+												"header": [
+													{
+														"key": "Accept",
+														"value": "application/json"
+													}
+												],
+												"url": {
+													"raw": "{{baseUrl}}/api/v1/files/:file_id",
+													"host": [
+														"{{baseUrl}}"
+													],
+													"path": [
+														"api",
+														"v1",
+														"files",
+														":file_id"
+													],
+													"variable": [
+														{
+															"key": "file_id",
+															"value": "string",
+															"description": "Identifiant renvoyé par POST /upload (champ id)."
+														}
+													]
+												}
+											},
+											"response": [
+												{
+													"name": "Détail du fichier importé.",
+													"originalRequest": {
+														"method": "GET",
+														"header": [
+															{
+																"key": "Accept",
+																"value": "application/json"
+															}
+														],
+														"url": {
+															"raw": "{{baseUrl}}/api/v1/files/:file_id",
+															"host": [
+																"{{baseUrl}}"
+															],
+															"path": [
+																"api",
+																"v1",
+																"files",
+																":file_id"
+															],
+															"variable": [
+																{
+																	"key": "file_id"
+																}
+															]
+														}
+													},
+													"status": "OK",
+													"code": 200,
+													"_postman_previewlanguage": "json",
+													"header": [
+														{
+															"key": "Content-Type",
+															"value": "application/json"
+														}
+													],
+													"cookie": [],
+													"body": "{\n  \"id\": \"string\",\n  \"original_name\": \"string\",\n  \"stored_name\": \"string\",\n  \"format\": \"csv\",\n  \"size_bytes\": 7894,\n  \"uploaded_at\": \"string\",\n  \"status\": \"failed\",\n  \"rows_expected\": 4469,\n  \"rows_indexed\": 2722,\n  \"rows_errors\": 3764\n}"
+												},
+												{
+													"name": "Requête invalide, avec un message explicite.",
+													"originalRequest": {
+														"method": "GET",
+														"header": [
+															{
+																"key": "Accept",
+																"value": "application/json"
+															}
+														],
+														"url": {
+															"raw": "{{baseUrl}}/api/v1/files/:file_id",
+															"host": [
+																"{{baseUrl}}"
+															],
+															"path": [
+																"api",
+																"v1",
+																"files",
+																":file_id"
+															],
+															"variable": [
+																{
+																	"key": "file_id"
+																}
+															]
+														}
+													},
+													"status": "Bad Request",
+													"code": 400,
+													"_postman_previewlanguage": "json",
+													"header": [
+														{
+															"key": "Content-Type",
+															"value": "application/json"
+														}
+													],
+													"cookie": [],
+													"body": "{\n  \"error\": \"string\",\n  \"details\": [\n    \"string\",\n    \"string\"\n  ]\n}"
+												},
+												{
+													"name": "Ressource introuvable.",
+													"originalRequest": {
+														"method": "GET",
+														"header": [
+															{
+																"key": "Accept",
+																"value": "application/json"
+															}
+														],
+														"url": {
+															"raw": "{{baseUrl}}/api/v1/files/:file_id",
+															"host": [
+																"{{baseUrl}}"
+															],
+															"path": [
+																"api",
+																"v1",
+																"files",
+																":file_id"
+															],
+															"variable": [
+																{
+																	"key": "file_id"
+																}
+															]
+														}
+													},
+													"status": "Not Found",
+													"code": 404,
+													"_postman_previewlanguage": "json",
+													"header": [
+														{
+															"key": "Content-Type",
+															"value": "application/json"
+														}
+													],
+													"cookie": [],
+													"body": "{\n  \"error\": \"string\",\n  \"details\": [\n    \"string\",\n    \"string\"\n  ]\n}"
+												}
+											]
+										}
+									]
+								},
+								{
+									"name": "Historique des imports",
+									"request": {
+										"method": "GET",
+										"header": [
+											{
+												"key": "Accept",
+												"value": "application/json"
+											}
+										],
+										"url": {
+											"raw": "{{baseUrl}}/api/v1/files",
+											"host": [
+												"{{baseUrl}}"
+											],
+											"path": [
+												"api",
+												"v1",
+												"files"
+											]
+										},
+										"description": "Les 50 derniers imports, avec leur statut mis à jour à chaque consultation."
+									},
+									"response": [
+										{
+											"name": "Liste des fichiers importés.",
+											"originalRequest": {
+												"method": "GET",
+												"header": [
+													{
+														"key": "Accept",
+														"value": "application/json"
+													}
+												],
+												"url": {
+													"raw": "{{baseUrl}}/api/v1/files",
+													"host": [
+														"{{baseUrl}}"
+													],
+													"path": [
+														"api",
+														"v1",
+														"files"
+													]
+												}
+											},
+											"status": "OK",
+											"code": 200,
+											"_postman_previewlanguage": "json",
+											"header": [
+												{
+													"key": "Content-Type",
+													"value": "application/json"
+												}
+											],
+											"cookie": [],
+											"body": "{\n  \"files\": [\n    {\n      \"id\": \"string\",\n      \"original_name\": \"string\",\n      \"stored_name\": \"string\",\n      \"format\": \"json\",\n      \"size_bytes\": 3197,\n      \"uploaded_at\": \"string\",\n      \"status\": \"pending\",\n      \"rows_expected\": 3438,\n      \"rows_indexed\": 2281,\n      \"rows_errors\": 2925\n    },\n    {\n      \"id\": \"string\",\n      \"original_name\": \"string\",\n      \"stored_name\": \"string\",\n      \"format\": \"csv\",\n      \"size_bytes\": 1871,\n      \"uploaded_at\": \"string\",\n      \"status\": \"indexed\",\n      \"rows_expected\": 8362,\n      \"rows_indexed\": 1985,\n      \"rows_errors\": 8834\n    }\n  ]\n}"
+										}
+									]
+								}
+							]
+						},
+						{
+							"name": "searches",
+							"item": [
+								{
+									"name": "Historique des recherches",
+									"request": {
+										"method": "GET",
+										"header": [
+											{
+												"key": "Accept",
+												"value": "application/json"
+											}
+										],
+										"url": {
+											"raw": "{{baseUrl}}/api/v1/searches",
+											"host": [
+												"{{baseUrl}}"
+											],
+											"path": [
+												"api",
+												"v1",
+												"searches"
+											]
+										},
+										"description": "Les 20 dernières recherches enregistrées dans MongoDB."
+									},
+									"response": [
+										{
+											"name": "Historique.",
+											"originalRequest": {
+												"method": "GET",
+												"header": [
+													{
+														"key": "Accept",
+														"value": "application/json"
+													}
+												],
+												"url": {
+													"raw": "{{baseUrl}}/api/v1/searches",
+													"host": [
+														"{{baseUrl}}"
+													],
+													"path": [
+														"api",
+														"v1",
+														"searches"
+													]
+												}
+											},
+											"status": "OK",
+											"code": 200,
+											"_postman_previewlanguage": "json",
+											"header": [
+												{
+													"key": "Content-Type",
+													"value": "application/json"
+												}
+											],
+											"cookie": [],
+											"body": "{\n  \"searches\": [\n    {\n      \"id\": \"string\",\n      \"params\": {\n        \"key_0\": \"string\"\n      },\n      \"total\": 4718,\n      \"searched_at\": \"string\"\n    },\n    {\n      \"id\": \"string\",\n      \"params\": {\n        \"key_0\": 3223.798615680005,\n        \"key_1\": \"string\",\n        \"key_2\": true\n      },\n      \"total\": 5634,\n      \"searched_at\": \"string\"\n    }\n  ]\n}"
+										}
+									]
+								}
+							]
+						},
+						{
+							"name": "logs",
+							"item": [
+								{
+									"name": "{log_id}",
+									"item": [
+										{
+											"name": "Détail d'un événement",
+											"request": {
+												"method": "GET",
+												"header": [
+													{
+														"key": "Accept",
+														"value": "application/json"
+													}
+												],
+												"url": {
+													"raw": "{{baseUrl}}/api/v1/logs/:log_id",
+													"host": [
+														"{{baseUrl}}"
+													],
+													"path": [
+														"api",
+														"v1",
+														"logs",
+														":log_id"
+													],
+													"variable": [
+														{
+															"key": "log_id",
+															"value": "string",
+															"description": "Identifiant d'un événement (champ id renvoyé par /search ou /api/v1/logs)."
+														}
+													]
+												}
+											},
+											"response": [
+												{
+													"name": "Événement complet, y compris la géolocalisation.",
+													"originalRequest": {
+														"method": "GET",
+														"header": [
+															{
+																"key": "Accept",
+																"value": "application/json"
+															}
+														],
+														"url": {
+															"raw": "{{baseUrl}}/api/v1/logs/:log_id",
+															"host": [
+																"{{baseUrl}}"
+															],
+															"path": [
+																"api",
+																"v1",
+																"logs",
+																":log_id"
+															],
+															"variable": [
+																{
+																	"key": "log_id"
+																}
+															]
+														}
+													},
+													"status": "OK",
+													"code": 200,
+													"_postman_previewlanguage": "json",
+													"header": [
+														{
+															"key": "Content-Type",
+															"value": "application/json"
+														}
+													],
+													"cookie": [],
+													"body": "{\n  \"id\": \"string\",\n  \"index\": \"string\",\n  \"event\": {\n    \"key_0\": true,\n    \"key_1\": 9845.795353129795,\n    \"key_2\": true,\n    \"key_3\": true,\n    \"key_4\": 8463.062540678346\n  }\n}"
+												},
+												{
+													"name": "Requête invalide, avec un message explicite.",
+													"originalRequest": {
+														"method": "GET",
+														"header": [
+															{
+																"key": "Accept",
+																"value": "application/json"
+															}
+														],
+														"url": {
+															"raw": "{{baseUrl}}/api/v1/logs/:log_id",
+															"host": [
+																"{{baseUrl}}"
+															],
+															"path": [
+																"api",
+																"v1",
+																"logs",
+																":log_id"
+															],
+															"variable": [
+																{
+																	"key": "log_id"
+																}
+															]
+														}
+													},
+													"status": "Bad Request",
+													"code": 400,
+													"_postman_previewlanguage": "json",
+													"header": [
+														{
+															"key": "Content-Type",
+															"value": "application/json"
+														}
+													],
+													"cookie": [],
+													"body": "{\n  \"error\": \"string\",\n  \"details\": [\n    \"string\",\n    \"string\"\n  ]\n}"
+												},
+												{
+													"name": "Ressource introuvable.",
+													"originalRequest": {
+														"method": "GET",
+														"header": [
+															{
+																"key": "Accept",
+																"value": "application/json"
+															}
+														],
+														"url": {
+															"raw": "{{baseUrl}}/api/v1/logs/:log_id",
+															"host": [
+																"{{baseUrl}}"
+															],
+															"path": [
+																"api",
+																"v1",
+																"logs",
+																":log_id"
+															],
+															"variable": [
+																{
+																	"key": "log_id"
+																}
+															]
+														}
+													},
+													"status": "Not Found",
+													"code": 404,
+													"_postman_previewlanguage": "json",
+													"header": [
+														{
+															"key": "Content-Type",
+															"value": "application/json"
+														}
+													],
+													"cookie": [],
+													"body": "{\n  \"error\": \"string\",\n  \"details\": [\n    \"string\",\n    \"string\"\n  ]\n}"
+												},
+												{
+													"name": "Service momentanément indisponible.",
+													"originalRequest": {
+														"method": "GET",
+														"header": [
+															{
+																"key": "Accept",
+																"value": "application/json"
+															}
+														],
+														"url": {
+															"raw": "{{baseUrl}}/api/v1/logs/:log_id",
+															"host": [
+																"{{baseUrl}}"
+															],
+															"path": [
+																"api",
+																"v1",
+																"logs",
+																":log_id"
+															],
+															"variable": [
+																{
+																	"key": "log_id"
+																}
+															]
+														}
+													},
+													"status": "Service Unavailable",
+													"code": 503,
+													"_postman_previewlanguage": "json",
+													"header": [
+														{
+															"key": "Content-Type",
+															"value": "application/json"
+														}
+													],
+													"cookie": [],
+													"body": "{\n  \"error\": \"string\",\n  \"details\": [\n    \"string\",\n    \"string\"\n  ]\n}"
+												}
+											]
+										}
+									]
+								},
+								{
+									"name": "Liste paginée des événements",
+									"request": {
+										"method": "GET",
+										"header": [
+											{
+												"key": "Accept",
+												"value": "application/json"
+											}
+										],
+										"url": {
+											"raw": "{{baseUrl}}/api/v1/logs?q=string&ip=string&user=string&type=string&result=succes&level=moyen&service=string&from=string&to=string&page=1&size=50&sort=timestamp&order=desc",
+											"host": [
+												"{{baseUrl}}"
+											],
+											"path": [
+												"api",
+												"v1",
+												"logs"
+											],
+											"query": [
+												{
+													"key": "q",
+													"value": "string",
+													"description": "Texte libre, recherché dans la description, l'utilisateur, la ressource, le service et le type."
+												},
+												{
+													"key": "ip",
+													"value": "string",
+													"description": "Adresse IP ou plage CIDR (par exemple 41.226.10.0/24)."
+												},
+												{
+													"key": "user",
+													"value": "string",
+													"description": "Nom d'utilisateur exact."
+												},
+												{
+													"key": "type",
+													"value": "string",
+													"description": "Type d'événement exact (par exemple authentication)."
+												},
+												{
+													"key": "result",
+													"value": "succes",
+													"description": "Résultat exact."
+												},
+												{
+													"key": "level",
+													"value": "moyen",
+													"description": "Niveau de gravité exact."
+												},
+												{
+													"key": "service",
+													"value": "string",
+													"description": "Service exact."
+												},
+												{
+													"key": "from",
+													"value": "string",
+													"description": "Début de période (AAAA-MM-JJ ou ISO 8601)."
+												},
+												{
+													"key": "to",
+													"value": "string",
+													"description": "Fin de période (AAAA-MM-JJ, la journée entière est incluse, ou ISO 8601)."
+												},
+												{
+													"key": "page",
+													"value": "1",
+													"description": "Numéro de page (page multipliée par size, 10 000 au maximum)."
+												},
+												{
+													"key": "size",
+													"value": "50",
+													"description": "Résultats par page."
+												},
+												{
+													"key": "sort",
+													"value": "timestamp",
+													"description": "Champ de tri."
+												},
+												{
+													"key": "order",
+													"value": "desc",
+													"description": "Sens du tri."
+												}
+											]
+										},
+										"description": "Mêmes filtres, tri et pagination que /search, sans enregistrement dans l'historique."
+									},
+									"response": [
+										{
+											"name": "Page de résultats.",
+											"originalRequest": {
+												"method": "GET",
+												"header": [
+													{
+														"key": "Accept",
+														"value": "application/json"
+													}
+												],
+												"url": {
+													"raw": "{{baseUrl}}/api/v1/logs?q=string&ip=string&user=string&type=string&result=succes&level=moyen&service=string&from=string&to=string&page=1&size=50&sort=timestamp&order=desc",
+													"host": [
+														"{{baseUrl}}"
+													],
+													"path": [
+														"api",
+														"v1",
+														"logs"
+													],
+													"query": [
+														{
+															"key": "q",
+															"value": "string",
+															"description": "Texte libre, recherché dans la description, l'utilisateur, la ressource, le service et le type."
+														},
+														{
+															"key": "ip",
+															"value": "string",
+															"description": "Adresse IP ou plage CIDR (par exemple 41.226.10.0/24)."
+														},
+														{
+															"key": "user",
+															"value": "string",
+															"description": "Nom d'utilisateur exact."
+														},
+														{
+															"key": "type",
+															"value": "string",
+															"description": "Type d'événement exact (par exemple authentication)."
+														},
+														{
+															"key": "result",
+															"value": "succes",
+															"description": "Résultat exact."
+														},
+														{
+															"key": "level",
+															"value": "moyen",
+															"description": "Niveau de gravité exact."
+														},
+														{
+															"key": "service",
+															"value": "string",
+															"description": "Service exact."
+														},
+														{
+															"key": "from",
+															"value": "string",
+															"description": "Début de période (AAAA-MM-JJ ou ISO 8601)."
+														},
+														{
+															"key": "to",
+															"value": "string",
+															"description": "Fin de période (AAAA-MM-JJ, la journée entière est incluse, ou ISO 8601)."
+														},
+														{
+															"key": "page",
+															"value": "1",
+															"description": "Numéro de page (page multipliée par size, 10 000 au maximum)."
+														},
+														{
+															"key": "size",
+															"value": "50",
+															"description": "Résultats par page."
+														},
+														{
+															"key": "sort",
+															"value": "timestamp",
+															"description": "Champ de tri."
+														},
+														{
+															"key": "order",
+															"value": "desc",
+															"description": "Sens du tri."
+														}
+													]
+												}
+											},
+											"status": "OK",
+											"code": 200,
+											"_postman_previewlanguage": "json",
+											"header": [
+												{
+													"key": "Content-Type",
+													"value": "application/json"
+												}
+											],
+											"cookie": [],
+											"body": "{\n  \"total\": 709,\n  \"page\": 7473,\n  \"size\": 5962,\n  \"pages\": 5290,\n  \"took_ms\": 3853,\n  \"cached\": false,\n  \"results\": [\n    {\n      \"id\": \"string\",\n      \"timestamp\": \"string\",\n      \"ip_source\": \"string\",\n      \"utilisateur\": \"string\",\n      \"type_evenement\": \"string\",\n      \"resultat\": \"string\",\n      \"niveau\": \"string\",\n      \"ressource\": \"string\",\n      \"service\": \"string\",\n      \"description\": \"string\",\n      \"pays\": \"string\",\n      \"source_file\": \"string\"\n    },\n    {\n      \"id\": \"string\",\n      \"timestamp\": \"string\",\n      \"ip_source\": \"string\",\n      \"utilisateur\": \"string\",\n      \"type_evenement\": \"string\",\n      \"resultat\": \"string\",\n      \"niveau\": \"string\",\n      \"ressource\": \"string\",\n      \"service\": \"string\",\n      \"description\": \"string\",\n      \"pays\": \"string\",\n      \"source_file\": \"string\"\n    }\n  ]\n}"
+										},
+										{
+											"name": "Requête invalide, avec un message explicite.",
+											"originalRequest": {
+												"method": "GET",
+												"header": [
+													{
+														"key": "Accept",
+														"value": "application/json"
+													}
+												],
+												"url": {
+													"raw": "{{baseUrl}}/api/v1/logs?q=string&ip=string&user=string&type=string&result=succes&level=moyen&service=string&from=string&to=string&page=1&size=50&sort=timestamp&order=desc",
+													"host": [
+														"{{baseUrl}}"
+													],
+													"path": [
+														"api",
+														"v1",
+														"logs"
+													],
+													"query": [
+														{
+															"key": "q",
+															"value": "string",
+															"description": "Texte libre, recherché dans la description, l'utilisateur, la ressource, le service et le type."
+														},
+														{
+															"key": "ip",
+															"value": "string",
+															"description": "Adresse IP ou plage CIDR (par exemple 41.226.10.0/24)."
+														},
+														{
+															"key": "user",
+															"value": "string",
+															"description": "Nom d'utilisateur exact."
+														},
+														{
+															"key": "type",
+															"value": "string",
+															"description": "Type d'événement exact (par exemple authentication)."
+														},
+														{
+															"key": "result",
+															"value": "succes",
+															"description": "Résultat exact."
+														},
+														{
+															"key": "level",
+															"value": "moyen",
+															"description": "Niveau de gravité exact."
+														},
+														{
+															"key": "service",
+															"value": "string",
+															"description": "Service exact."
+														},
+														{
+															"key": "from",
+															"value": "string",
+															"description": "Début de période (AAAA-MM-JJ ou ISO 8601)."
+														},
+														{
+															"key": "to",
+															"value": "string",
+															"description": "Fin de période (AAAA-MM-JJ, la journée entière est incluse, ou ISO 8601)."
+														},
+														{
+															"key": "page",
+															"value": "1",
+															"description": "Numéro de page (page multipliée par size, 10 000 au maximum)."
+														},
+														{
+															"key": "size",
+															"value": "50",
+															"description": "Résultats par page."
+														},
+														{
+															"key": "sort",
+															"value": "timestamp",
+															"description": "Champ de tri."
+														},
+														{
+															"key": "order",
+															"value": "desc",
+															"description": "Sens du tri."
+														}
+													]
+												}
+											},
+											"status": "Bad Request",
+											"code": 400,
+											"_postman_previewlanguage": "json",
+											"header": [
+												{
+													"key": "Content-Type",
+													"value": "application/json"
+												}
+											],
+											"cookie": [],
+											"body": "{\n  \"error\": \"string\",\n  \"details\": [\n    \"string\",\n    \"string\"\n  ]\n}"
+										},
+										{
+											"name": "Service momentanément indisponible.",
+											"originalRequest": {
+												"method": "GET",
+												"header": [
+													{
+														"key": "Accept",
+														"value": "application/json"
+													}
+												],
+												"url": {
+													"raw": "{{baseUrl}}/api/v1/logs?q=string&ip=string&user=string&type=string&result=succes&level=moyen&service=string&from=string&to=string&page=1&size=50&sort=timestamp&order=desc",
+													"host": [
+														"{{baseUrl}}"
+													],
+													"path": [
+														"api",
+														"v1",
+														"logs"
+													],
+													"query": [
+														{
+															"key": "q",
+															"value": "string",
+															"description": "Texte libre, recherché dans la description, l'utilisateur, la ressource, le service et le type."
+														},
+														{
+															"key": "ip",
+															"value": "string",
+															"description": "Adresse IP ou plage CIDR (par exemple 41.226.10.0/24)."
+														},
+														{
+															"key": "user",
+															"value": "string",
+															"description": "Nom d'utilisateur exact."
+														},
+														{
+															"key": "type",
+															"value": "string",
+															"description": "Type d'événement exact (par exemple authentication)."
+														},
+														{
+															"key": "result",
+															"value": "succes",
+															"description": "Résultat exact."
+														},
+														{
+															"key": "level",
+															"value": "moyen",
+															"description": "Niveau de gravité exact."
+														},
+														{
+															"key": "service",
+															"value": "string",
+															"description": "Service exact."
+														},
+														{
+															"key": "from",
+															"value": "string",
+															"description": "Début de période (AAAA-MM-JJ ou ISO 8601)."
+														},
+														{
+															"key": "to",
+															"value": "string",
+															"description": "Fin de période (AAAA-MM-JJ, la journée entière est incluse, ou ISO 8601)."
+														},
+														{
+															"key": "page",
+															"value": "1",
+															"description": "Numéro de page (page multipliée par size, 10 000 au maximum)."
+														},
+														{
+															"key": "size",
+															"value": "50",
+															"description": "Résultats par page."
+														},
+														{
+															"key": "sort",
+															"value": "timestamp",
+															"description": "Champ de tri."
+														},
+														{
+															"key": "order",
+															"value": "desc",
+															"description": "Sens du tri."
+														}
+													]
+												}
+											},
+											"status": "Service Unavailable",
+											"code": 503,
+											"_postman_previewlanguage": "json",
+											"header": [
+												{
+													"key": "Content-Type",
+													"value": "application/json"
+												}
+											],
+											"cookie": [],
+											"body": "{\n  \"error\": \"string\",\n  \"details\": [\n    \"string\",\n    \"string\"\n  ]\n}"
+										}
+									]
+								}
+							]
+						},
+						{
+							"name": "stats",
+							"item": [
+								{
+									"name": "Statistiques globales",
+									"request": {
+										"method": "GET",
+										"header": [
+											{
+												"key": "Accept",
+												"value": "application/json"
+											}
+										],
+										"url": {
+											"raw": "{{baseUrl}}/api/v1/stats",
+											"host": [
+												"{{baseUrl}}"
+											],
+											"path": [
+												"api",
+												"v1",
+												"stats"
+											]
+										},
+										"description": "Indicateurs du tableau de bord : totaux, taux de réussite des authentifications, répartition par gravité,\nIP avec le plus d'échecs, échecs par pays, événements par jour. Mis en cache 30 secondes.\n"
+									},
+									"response": [
+										{
+											"name": "Statistiques.",
+											"originalRequest": {
+												"method": "GET",
+												"header": [
+													{
+														"key": "Accept",
+														"value": "application/json"
+													}
+												],
+												"url": {
+													"raw": "{{baseUrl}}/api/v1/stats",
+													"host": [
+														"{{baseUrl}}"
+													],
+													"path": [
+														"api",
+														"v1",
+														"stats"
+													]
+												}
+											},
+											"status": "OK",
+											"code": 200,
+											"_postman_previewlanguage": "json",
+											"header": [
+												{
+													"key": "Content-Type",
+													"value": "application/json"
+												}
+											],
+											"cookie": [],
+											"body": "{\n  \"generated_at\": \"string\",\n  \"cached\": true,\n  \"totals\": {\n    \"events\": 6765,\n    \"today\": 2094,\n    \"high_severity\": 3487,\n    \"failed_auth\": 3193\n  },\n  \"files\": {\n    \"total\": 7367,\n    \"by_status\": {\n      \"key_0\": 3166,\n      \"key_1\": 7610\n    }\n  },\n  \"auth_success_rate\": 6823.579793351959,\n  \"by_level\": [\n    {\n      \"key\": \"string\",\n      \"count\": 6653\n    },\n    {\n      \"key\": \"string\",\n      \"count\": 9268\n    }\n  ],\n  \"top_failed_ips\": [\n    {\n      \"key\": \"string\",\n      \"count\": 2264\n    },\n    {\n      \"key\": \"string\",\n      \"count\": 5729\n    }\n  ],\n  \"failed_auth_by_country\": [\n    {\n      \"key\": \"string\",\n      \"count\": 896\n    },\n    {\n      \"key\": \"string\",\n      \"count\": 4511\n    }\n  ],\n  \"events_per_day\": [\n    {\n      \"date\": \"string\",\n      \"count\": 2918\n    },\n    {\n      \"date\": \"string\",\n      \"count\": 5758\n    }\n  ]\n}"
+										},
+										{
+											"name": "Service momentanément indisponible.",
+											"originalRequest": {
+												"method": "GET",
+												"header": [
+													{
+														"key": "Accept",
+														"value": "application/json"
+													}
+												],
+												"url": {
+													"raw": "{{baseUrl}}/api/v1/stats",
+													"host": [
+														"{{baseUrl}}"
+													],
+													"path": [
+														"api",
+														"v1",
+														"stats"
+													]
+												}
+											},
+											"status": "Service Unavailable",
+											"code": 503,
+											"_postman_previewlanguage": "json",
+											"header": [
+												{
+													"key": "Content-Type",
+													"value": "application/json"
+												}
+											],
+											"cookie": [],
+											"body": "{\n  \"error\": \"string\",\n  \"details\": [\n    \"string\",\n    \"string\"\n  ]\n}"
+										}
+									]
+								}
+							]
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "search",
+			"item": [
+				{
+					"name": "Rechercher des événements",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/search?q=string&ip=string&user=string&type=string&result=succes&level=moyen&service=string&from=string&to=string&page=1&size=50&sort=timestamp&order=desc",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"search"
+							],
+							"query": [
+								{
+									"key": "q",
+									"value": "string",
+									"description": "Texte libre, recherché dans la description, l'utilisateur, la ressource, le service et le type."
+								},
+								{
+									"key": "ip",
+									"value": "string",
+									"description": "Adresse IP ou plage CIDR (par exemple 41.226.10.0/24)."
+								},
+								{
+									"key": "user",
+									"value": "string",
+									"description": "Nom d'utilisateur exact."
+								},
+								{
+									"key": "type",
+									"value": "string",
+									"description": "Type d'événement exact (par exemple authentication)."
+								},
+								{
+									"key": "result",
+									"value": "succes",
+									"description": "Résultat exact."
+								},
+								{
+									"key": "level",
+									"value": "moyen",
+									"description": "Niveau de gravité exact."
+								},
+								{
+									"key": "service",
+									"value": "string",
+									"description": "Service exact."
+								},
+								{
+									"key": "from",
+									"value": "string",
+									"description": "Début de période (AAAA-MM-JJ ou ISO 8601)."
+								},
+								{
+									"key": "to",
+									"value": "string",
+									"description": "Fin de période (AAAA-MM-JJ, la journée entière est incluse, ou ISO 8601)."
+								},
+								{
+									"key": "page",
+									"value": "1",
+									"description": "Numéro de page (page multipliée par size, 10 000 au maximum)."
+								},
+								{
+									"key": "size",
+									"value": "50",
+									"description": "Résultats par page."
+								},
+								{
+									"key": "sort",
+									"value": "timestamp",
+									"description": "Champ de tri."
+								},
+								{
+									"key": "order",
+									"value": "desc",
+									"description": "Sens du tri."
+								}
+							]
+						},
+						"description": "Recherche avec filtres, tri et pagination. Le résultat est mis en cache dans Redis (60 secondes)\net chaque recherche de la page 1 est enregistrée dans l'historique MongoDB.\n"
+					},
+					"response": [
+						{
+							"name": "Page de résultats.",
+							"originalRequest": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Accept",
+										"value": "application/json"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/search?q=string&ip=string&user=string&type=string&result=succes&level=moyen&service=string&from=string&to=string&page=1&size=50&sort=timestamp&order=desc",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"search"
+									],
+									"query": [
+										{
+											"key": "q",
+											"value": "string",
+											"description": "Texte libre, recherché dans la description, l'utilisateur, la ressource, le service et le type."
+										},
+										{
+											"key": "ip",
+											"value": "string",
+											"description": "Adresse IP ou plage CIDR (par exemple 41.226.10.0/24)."
+										},
+										{
+											"key": "user",
+											"value": "string",
+											"description": "Nom d'utilisateur exact."
+										},
+										{
+											"key": "type",
+											"value": "string",
+											"description": "Type d'événement exact (par exemple authentication)."
+										},
+										{
+											"key": "result",
+											"value": "succes",
+											"description": "Résultat exact."
+										},
+										{
+											"key": "level",
+											"value": "moyen",
+											"description": "Niveau de gravité exact."
+										},
+										{
+											"key": "service",
+											"value": "string",
+											"description": "Service exact."
+										},
+										{
+											"key": "from",
+											"value": "string",
+											"description": "Début de période (AAAA-MM-JJ ou ISO 8601)."
+										},
+										{
+											"key": "to",
+											"value": "string",
+											"description": "Fin de période (AAAA-MM-JJ, la journée entière est incluse, ou ISO 8601)."
+										},
+										{
+											"key": "page",
+											"value": "1",
+											"description": "Numéro de page (page multipliée par size, 10 000 au maximum)."
+										},
+										{
+											"key": "size",
+											"value": "50",
+											"description": "Résultats par page."
+										},
+										{
+											"key": "sort",
+											"value": "timestamp",
+											"description": "Champ de tri."
+										},
+										{
+											"key": "order",
+											"value": "desc",
+											"description": "Sens du tri."
+										}
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"cookie": [],
+							"body": "{\n  \"total\": 709,\n  \"page\": 7473,\n  \"size\": 5962,\n  \"pages\": 5290,\n  \"took_ms\": 3853,\n  \"cached\": false,\n  \"results\": [\n    {\n      \"id\": \"string\",\n      \"timestamp\": \"string\",\n      \"ip_source\": \"string\",\n      \"utilisateur\": \"string\",\n      \"type_evenement\": \"string\",\n      \"resultat\": \"string\",\n      \"niveau\": \"string\",\n      \"ressource\": \"string\",\n      \"service\": \"string\",\n      \"description\": \"string\",\n      \"pays\": \"string\",\n      \"source_file\": \"string\"\n    },\n    {\n      \"id\": \"string\",\n      \"timestamp\": \"string\",\n      \"ip_source\": \"string\",\n      \"utilisateur\": \"string\",\n      \"type_evenement\": \"string\",\n      \"resultat\": \"string\",\n      \"niveau\": \"string\",\n      \"ressource\": \"string\",\n      \"service\": \"string\",\n      \"description\": \"string\",\n      \"pays\": \"string\",\n      \"source_file\": \"string\"\n    }\n  ]\n}"
+						},
+						{
+							"name": "Requête invalide, avec un message explicite.",
+							"originalRequest": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Accept",
+										"value": "application/json"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/search?q=string&ip=string&user=string&type=string&result=succes&level=moyen&service=string&from=string&to=string&page=1&size=50&sort=timestamp&order=desc",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"search"
+									],
+									"query": [
+										{
+											"key": "q",
+											"value": "string",
+											"description": "Texte libre, recherché dans la description, l'utilisateur, la ressource, le service et le type."
+										},
+										{
+											"key": "ip",
+											"value": "string",
+											"description": "Adresse IP ou plage CIDR (par exemple 41.226.10.0/24)."
+										},
+										{
+											"key": "user",
+											"value": "string",
+											"description": "Nom d'utilisateur exact."
+										},
+										{
+											"key": "type",
+											"value": "string",
+											"description": "Type d'événement exact (par exemple authentication)."
+										},
+										{
+											"key": "result",
+											"value": "succes",
+											"description": "Résultat exact."
+										},
+										{
+											"key": "level",
+											"value": "moyen",
+											"description": "Niveau de gravité exact."
+										},
+										{
+											"key": "service",
+											"value": "string",
+											"description": "Service exact."
+										},
+										{
+											"key": "from",
+											"value": "string",
+											"description": "Début de période (AAAA-MM-JJ ou ISO 8601)."
+										},
+										{
+											"key": "to",
+											"value": "string",
+											"description": "Fin de période (AAAA-MM-JJ, la journée entière est incluse, ou ISO 8601)."
+										},
+										{
+											"key": "page",
+											"value": "1",
+											"description": "Numéro de page (page multipliée par size, 10 000 au maximum)."
+										},
+										{
+											"key": "size",
+											"value": "50",
+											"description": "Résultats par page."
+										},
+										{
+											"key": "sort",
+											"value": "timestamp",
+											"description": "Champ de tri."
+										},
+										{
+											"key": "order",
+											"value": "desc",
+											"description": "Sens du tri."
+										}
+									]
+								}
+							},
+							"status": "Bad Request",
+							"code": 400,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"cookie": [],
+							"body": "{\n  \"error\": \"string\",\n  \"details\": [\n    \"string\",\n    \"string\"\n  ]\n}"
+						},
+						{
+							"name": "Service momentanément indisponible.",
+							"originalRequest": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Accept",
+										"value": "application/json"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/search?q=string&ip=string&user=string&type=string&result=succes&level=moyen&service=string&from=string&to=string&page=1&size=50&sort=timestamp&order=desc",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"search"
+									],
+									"query": [
+										{
+											"key": "q",
+											"value": "string",
+											"description": "Texte libre, recherché dans la description, l'utilisateur, la ressource, le service et le type."
+										},
+										{
+											"key": "ip",
+											"value": "string",
+											"description": "Adresse IP ou plage CIDR (par exemple 41.226.10.0/24)."
+										},
+										{
+											"key": "user",
+											"value": "string",
+											"description": "Nom d'utilisateur exact."
+										},
+										{
+											"key": "type",
+											"value": "string",
+											"description": "Type d'événement exact (par exemple authentication)."
+										},
+										{
+											"key": "result",
+											"value": "succes",
+											"description": "Résultat exact."
+										},
+										{
+											"key": "level",
+											"value": "moyen",
+											"description": "Niveau de gravité exact."
+										},
+										{
+											"key": "service",
+											"value": "string",
+											"description": "Service exact."
+										},
+										{
+											"key": "from",
+											"value": "string",
+											"description": "Début de période (AAAA-MM-JJ ou ISO 8601)."
+										},
+										{
+											"key": "to",
+											"value": "string",
+											"description": "Fin de période (AAAA-MM-JJ, la journée entière est incluse, ou ISO 8601)."
+										},
+										{
+											"key": "page",
+											"value": "1",
+											"description": "Numéro de page (page multipliée par size, 10 000 au maximum)."
+										},
+										{
+											"key": "size",
+											"value": "50",
+											"description": "Résultats par page."
+										},
+										{
+											"key": "sort",
+											"value": "timestamp",
+											"description": "Champ de tri."
+										},
+										{
+											"key": "order",
+											"value": "desc",
+											"description": "Sens du tri."
+										}
+									]
+								}
+							},
+							"status": "Service Unavailable",
+							"code": 503,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"cookie": [],
+							"body": "{\n  \"error\": \"string\",\n  \"details\": [\n    \"string\",\n    \"string\"\n  ]\n}"
+						}
+					]
+				}
+			]
+		}
+	],
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "/"
+		}
+	]
+}
