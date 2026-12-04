@@ -4,7 +4,7 @@ Mini-projet Big Data, **Scénario C : Sécurité et Authentification**.
 
 Application de centralisation et d'analyse de logs de sécurité : les fichiers CSV et JSON sont validés par une API Flask, ingérés par Logstash, indexés dans Elasticsearch et explorés avec Kibana. MongoDB conserve les métadonnées des imports et l'historique des recherches, Redis met en cache les recherches et les statistiques.
 
-> **État d'avancement :** l'infrastructure Docker, l'ingestion et le backend principal (import, recherche, API REST, documentation Swagger, tests) sont en place. L'interface web, les alertes et les dashboards Kibana sont à venir.
+> **État d'avancement (semaine 5 terminée) :** infrastructure Docker, ingestion, API REST, authentification avec deux rôles, interface web (connexion, tableau de bord, import, recherche et export CSV, alertes, règles), dashboard Kibana intégré et moteur d'alertes sont en place. La détection d'anomalies par apprentissage automatique et le CI/CD sont prévus en semaine 6. Les exigences non fonctionnelles sont justifiées dans [`docs/EXIGENCES_NON_FONCTIONNELLES.md`](docs/EXIGENCES_NON_FONCTIONNELLES.md).
 
 ## Architecture
 
@@ -15,11 +15,14 @@ Application de centralisation et d'analyse de logs de sécurité : les fichiers 
 | Kibana | 8.19.23 | Exploration et visualisation | 5601 |
 | MongoDB | 7 | Métadonnées des imports, historique des recherches | 27017 |
 | Redis | 7.2 | Cache des recherches et des statistiques | 6379 |
-| Application Flask | Python 3.11 | Backend / API REST | 8000 |
+| Application Flask | Python 3.11 | Interface web, API REST, moteur d'alertes | 8000 |
+
+Elasticsearch, Kibana, MongoDB et Redis ne sont accessibles que depuis la machine locale (`127.0.0.1`). Seule l'application Flask, protégée par authentification, est exposée.
 
 Flux de données :
 
 ```
+Navigateur ──► Flask (connexion, rôles) ──┐
 POST /upload ──► validation ──► data/csv ou data/json ──► Logstash ──► Elasticsearch ──► Kibana
                      │                                                       ▲
                      └──► MongoDB (métadonnées, statut)                      │
@@ -31,6 +34,7 @@ GET /search, /api/v1/logs, /api/v1/stats ──► Redis (cache) ─────
 - Docker 24 ou supérieur avec Docker Compose 2 (`docker compose version`)
 - Python 3 avec le module `venv` (génération des données de test et tests)
 - Environ 4 Go de RAM disponibles et 5 Go d'espace disque
+- **Windows / macOS :** Docker Desktop (sous Windows, avec le backend WSL 2). Le fichier `vm.max_map_count` ci-dessous ne concerne que Linux. Sous Windows, utiliser Git Bash ou WSL pour lancer les scripts `.sh`.
 - **Linux :** Elasticsearch exige une limite de mappages mémoire plus élevée :
 
 ```bash
@@ -49,7 +53,11 @@ cd Big_Data_Project
 cp .env.example .env
 ```
 
-Éditer `.env` et remplacer `change_me` par de vrais mots de passe (lettres et chiffres uniquement, sans espaces ni guillemets).
+Éditer `.env` : remplacer chaque `change_me` par un vrai mot de passe (lettres et chiffres uniquement, sans espaces ni guillemets), générer la clé de session et choisir les mots de passe des deux comptes de l'application (8 caractères minimum) :
+
+```bash
+python3 -c "import secrets; print(secrets.token_hex(32))"   # à coller dans SECRET_KEY
+```
 
 **2. Générer les données de test avec Faker**
 
@@ -88,6 +96,14 @@ La réponse attendue est `{"acknowledged":true}`.
 docker compose up -d --build
 ```
 
+**6. Importer le dashboard Kibana** (une seule fois, une fois Kibana prêt)
+
+```bash
+./scripts/kibana_import.sh
+```
+
+Le script crée la data view `security_logs*` et les quatre visualisations du dashboard « SecureLog – Vue d'ensemble », qui s'affiche ensuite dans l'application (menu *Analyses*). Il remplace la création manuelle de la data view décrite plus bas.
+
 **Temps de démarrage estimé :** environ 3 à 5 minutes une fois les images téléchargées. Le premier lancement est plus long (environ 3 Go d'images).
 
 > Démarrer le projet avec `docker compose up -d` sans nom de service : sinon Logstash ou Kibana peuvent rester arrêtés et les fichiers importés ne seront pas indexés.
@@ -103,7 +119,9 @@ curl 'localhost:9200/logs_parse_errors/_count?pretty'    # index absent ou vide 
 
 `/health` doit renvoyer `"status":"healthy"` avec Elasticsearch, MongoDB et Redis à `"up"`.
 
-**Kibana :** ouvrir http://localhost:5601, puis *Stack Management → Data Views → Create data view* avec le motif `security_logs*` et le champ de temps `@timestamp`.
+**Kibana :** après `./scripts/kibana_import.sh`, la data view et le dashboard existent déjà. Pour les recréer à la main : *Stack Management → Data Views → Create data view* avec le motif `security_logs*` et le champ de temps `@timestamp`.
+
+**Dashboard Kibana :** pour sauvegarder des modifications faites dans Kibana, lancer `./scripts/kibana_export.sh` puis commiter `kibana/securelog-dashboard.ndjson`.
 
 ## Accès
 
@@ -111,9 +129,44 @@ curl 'localhost:9200/logs_parse_errors/_count?pretty'    # index absent ou vide 
 |---|---|
 | Documentation interactive de l'API (Swagger) | http://localhost:8000/apidocs |
 | Spécification OpenAPI | http://localhost:8000/openapi.yaml |
-| Application web | http://localhost:8000 |
+| Application web (page de connexion) | http://localhost:8000 |
 | Kibana | http://localhost:5601 |
 | Elasticsearch | http://localhost:9200 |
+
+## Comptes et rôles
+
+L'application exige une connexion. Deux comptes sont créés au démarrage à partir de `.env` (`ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ANALYST_EMAIL`, `ANALYST_PASSWORD`) :
+
+| Rôle | Droits |
+|---|---|
+| Administrateur | Tout : import, recherche, export, alertes, modification des règles de détection, création d'utilisateurs |
+| Analyste | Consultation, recherche, export, import, traitement des alertes (changement de statut). Les règles sont en lecture seule |
+
+Sécurité de l'authentification : mots de passe hachés (scrypt), cookie de session `HttpOnly` et `SameSite=Lax` valable 8 heures, verrouillage après 5 échecs en 15 minutes, journal d'audit des connexions, déconnexions, exports CSV, analyses, changements de statut d'alerte, modifications de règles et créations d'utilisateurs (collection MongoDB `audit_events`). Les imports sont tracés dans l'historique des fichiers (`/api/v1/files`).
+
+## Pages de l'application
+
+| Page | Rôle |
+|---|---|
+| `/login` | Connexion |
+| `/dashboard` | Indicateurs (événements, échecs, alertes ouvertes) et alertes récentes |
+| `/analyses` | Dashboard Kibana intégré (par jour, par pays, top IP, gravité) |
+| `/import` | Import CSV / JSON avec validation et suivi du statut |
+| `/recherche` | Recherche multicritères, détail d'un événement, export CSV |
+| `/alertes` | Liste des alertes, filtres (gravité, statut, adresse IP), détail, changement de statut, bouton « Analyser maintenant » |
+| `/regles` | Règles de détection (seuils, fenêtre, pays autorisés) modifiables par l'administrateur |
+
+## Alertes
+
+Le moteur analyse les événements indexés et crée des alertes dans MongoDB. Il s'exécute automatiquement après chaque import et à la demande (bouton « Analyser maintenant » ou `POST /api/v1/alerts/analyze`).
+
+| Règle | Condition | Gravité |
+|---|---|---|
+| Connexions échouées répétées | 5 échecs ou plus en 5 minutes depuis la même IP (seuil et fenêtre modifiables) | Élevée, critique à partir de 2 fois le seuil |
+| Connexion depuis un pays non autorisé | Pays absent de la liste autorisée (Tunisie, France par défaut) | Élevée si au moins une connexion réussie, sinon moyenne |
+| Tentative d'intrusion | Événements d'intrusion d'une même IP | Élevée, critique à partir de 3 événements |
+
+Une alerte a un statut (`nouvelle`, `en_cours`, `resolue`). Relancer l'analyse ne recrée pas les alertes existantes et ne réinitialise jamais leur statut (empreinte unique par alerte).
 
 ## API REST
 
@@ -121,7 +174,10 @@ La documentation complète, avec un bouton « Try it out » pour chaque route, e
 
 | Méthode | Route | Description |
 |---|---|---|
-| GET | `/health` | État et latence d'Elasticsearch, MongoDB et Redis |
+| POST | `/login`, `/logout` | Ouvrir et fermer une session |
+| GET | `/api/v1/me` | Utilisateur connecté et son rôle |
+| GET, POST | `/api/v1/users` | Lister et créer des utilisateurs (administrateur) |
+| GET | `/health` | État et latence d'Elasticsearch, MongoDB et Redis (public) |
 | POST | `/upload` | Importer un fichier CSV ou JSON (champ `file`) |
 | GET | `/api/v1/files` | Historique des 50 derniers imports et leur statut |
 | GET | `/api/v1/files/{id}` | Détail et statut d'un import |
@@ -130,6 +186,15 @@ La documentation complète, avec un bouton « Try it out » pour chaque route, e
 | GET | `/api/v1/logs` | Liste paginée des événements (mêmes filtres que `/search`) |
 | GET | `/api/v1/logs/{id}` | Détail complet d'un événement |
 | GET | `/api/v1/stats` | Statistiques globales pour le tableau de bord |
+| GET | `/api/v1/facets` | Valeurs disponibles pour les filtres de recherche |
+| GET | `/api/v1/export.csv` | Export CSV des résultats filtrés (10 000 lignes maximum) |
+| GET | `/api/v1/alerts` | Alertes (filtres `severity`, `status`, `ip`, pagination) |
+| GET | `/api/v1/alerts/summary` | Nombre d'alertes par gravité et par statut |
+| POST | `/api/v1/alerts/analyze` | Lancer l'analyse (409 si une analyse est déjà en cours) |
+| PATCH | `/api/v1/alerts/{id}` | Changer le statut d'une alerte |
+| GET, PUT | `/api/v1/rules`, `/api/v1/rules/{key}` | Lire les règles ; modifier une règle (administrateur) |
+
+Toutes les routes, sauf `/health`, `/login`, `/apidocs` et `/openapi.yaml`, exigent une session ouverte : se connecter d'abord sur `/login` dans le même navigateur, puis utiliser « Try it out ».
 
 ### Import de fichiers
 
@@ -177,9 +242,12 @@ Les tests utilisent `pytest`. Les tests unitaires n'ont pas besoin de Docker ; l
 . .venv/bin/activate
 pip install -r requirements-dev.txt
 
-pytest -v -m "not integration"     # tests unitaires : validation des fichiers et paramètres de recherche
+pytest -v -m "not integration"     # tests unitaires (sans Docker)
 pytest -v -m integration           # tests d'intégration : nécessite docker compose up -d
+pytest -q                          # tout lancer
 ```
+
+Quatre-vingt-quatorze tests unitaires (mongomock et fakeredis, sans Docker) couvrent la validation, la recherche, l'authentification et les rôles, les pages, l'export CSV et le moteur d'alertes ; les tests d'intégration complètent avec la pile réelle (146 tests au total).
 
 Le test d'intégration principal importe un fichier, attend son indexation, retrouve ses événements par une recherche, lit un événement en détail, puis supprime ses événements de test.
 
@@ -191,6 +259,9 @@ Les identifiants sont lus dans le fichier `.env` (jamais versionné ; `.env.exam
 |---|---|
 | `MONGO_USER`, `MONGO_PASSWORD` | Compte administrateur MongoDB |
 | `REDIS_PASSWORD` | Mot de passe Redis |
+| `SECRET_KEY` | Clé de signature des sessions |
+| `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Compte administrateur de l'application |
+| `ANALYST_EMAIL`, `ANALYST_PASSWORD` | Compte analyste de l'application |
 
 Variables optionnelles de l'application (valeurs par défaut) :
 
@@ -200,6 +271,8 @@ Variables optionnelles de l'application (valeurs par défaut) :
 | `SEARCH_CACHE_TTL` | 60 | Durée du cache de recherche (secondes) |
 | `UPLOAD_DIR` | `/data` | Dossier de dépôt des fichiers importés |
 | `MONGO_DB` | `security_monitor` | Nom de la base MongoDB |
+| `SESSION_HOURS` | 8 | Durée de validité d'une session |
+| `KIBANA_URL`, `KIBANA_PUBLIC_URL` | `http://kibana:5601`, `http://localhost:5601` | Adresse de Kibana pour l'application et pour le navigateur |
 
 ## Arrêt et réinitialisation
 
@@ -226,12 +299,17 @@ docker compose down -v
 ├── logstash/
 │   ├── config/pipelines.yml          # déclaration des deux pipelines
 │   └── pipeline/                     # csv.conf et json.conf
+├── kibana/
+│   └── securelog-dashboard.ndjson    # data view, visualisations et dashboard exportés
+├── docs/
+│   └── EXIGENCES_NON_FONCTIONNELLES.md   # traçabilité des exigences non fonctionnelles
 ├── scripts/
 │   ├── gen_logs.py                   # génération des données de test (Faker)
+│   ├── kibana_setup.sh, kibana_import.sh, kibana_export.sh
 │   └── requirements.txt
 ├── tests/
-│   ├── test_validation.py            # tests unitaires de la validation
-│   ├── test_search_params.py         # tests unitaires de la recherche
+│   ├── test_validation.py, test_search_params.py   # tests unitaires
+│   ├── test_auth.py, test_pages.py, test_search_page.py, test_alerts.py
 │   ├── test_integration.py           # tests d'intégration de l'API
 │   └── samples/                      # fichiers d'exemple valides et invalides
 └── webapp/
@@ -239,8 +317,10 @@ docker compose down -v
     └── backend/
         ├── config.py, extensions.py  # configuration et connexions aux services
         ├── openapi.yaml              # spécification de l'API
-        ├── routes/                   # health, upload, search, api, docs
-        └── services/                 # validation, ingestion, search, logs, stats
+        ├── routes/                   # health, auth, pages, upload, search, api, alerts, docs
+        ├── services/                 # validation, ingestion, search, logs, stats, auth,
+        │                             # alerts, export, facets, kibana
+        ├── templates/, static/       # pages HTML, CSS et JavaScript
 ```
 
 ## Modèle de données Elasticsearch
@@ -262,13 +342,16 @@ Les événements valides sont indexés dans `security_logs-AAAA.MM` (un index pa
 
 ## Notes et limites
 
-- La sécurité native d'Elasticsearch (xpack) est **désactivée** pour simplifier l'environnement de développement. Elle devra être activée avant toute mise en production.
+- La sécurité native d'Elasticsearch et de Kibana (xpack) est **désactivée**. L'authentification est assurée par l'application Flask et les services de données ne sont joignables que depuis la machine locale (`127.0.0.1`) ou le réseau Docker. En production, il faudrait activer la sécurité Elastic (TLS, comptes) ou placer Kibana derrière un reverse proxy authentifié ; l'application n'est pas servie en HTTPS dans cet environnement.
 - Un fichier envoyé deux fois est indexé deux fois : il n'existe pas encore de détection des fichiers déjà importés.
 - Le statut d'un import est calculé à la demande, lorsqu'on le consulte.
 - Les résultats de recherche et les statistiques peuvent avoir jusqu'à 60 et 30 secondes de retard à cause du cache.
 - Le tri par gravité est alphabétique (`eleve`, `faible`, `moyen`) et non par niveau de criticité.
 - Les fichiers déposés par l'application appartiennent à l'utilisateur root sur la machine hôte, car ils sont créés depuis le conteneur.
-- Le format JSON accepté est uniquement le NDJSON ; l'authentification, les alertes et l'interface web ne sont pas encore développées.
+- Le format JSON accepté est uniquement le NDJSON.
+- Le filtre de types de la boîte de dialogue d'import (`accept`) n'est qu'une indication du navigateur, certains environnements (Firefox sous Linux) l'ignorent. Le contrôle fiable est fait par la page (refus immédiat) et par le serveur (code 415).
+- Seuls deux comptes sont créés automatiquement ; il n'y a pas d'interface d'administration des utilisateurs (la création passe par `POST /api/v1/users`) et la page Profil est un espace réservé.
+- Une alerte « connexions échouées » exige 5 échecs dans la fenêtre (5 minutes par défaut) : des échecs étalés sur plusieurs jours ne déclenchent pas cette règle.
 
 ## Feuille de route
 
@@ -278,7 +361,7 @@ Les événements valides sont indexés dans `security_logs-AAAA.MM` (un index pa
 | 2 | Conception : architecture, modèle de données, maquettes | Terminé |
 | 3 | Environnement Docker, pipelines Logstash, index Elasticsearch | Terminé |
 | 4 | Backend Flask : import, recherche, API REST, Swagger, tests | Terminé |
-| 5 | Interface web, dashboard, Kibana, alertes | À venir |
+| 5 | Authentification, interface web, dashboard Kibana, recherche et export, alertes | Terminé |
 | 6 | Détection ML, tests, CI/CD, documentation | À venir |
 
 ## Auteur
