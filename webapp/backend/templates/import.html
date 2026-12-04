@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Importer des logs</h1>
+<p class="sub">Ajoutez des fichiers de logs pour les analyser avec la stack ELK.</p>
+
+<section class="card panel">
+  <h2>Nouveau fichier</h2>
+  <div id="drop" class="drop" tabindex="0">
+    <div class="drop-icon" aria-hidden="true">⇧</div>
+    <p class="drop-title">Glissez-déposez votre fichier ici</p>
+    <p class="muted">ou sélectionnez un fichier depuis votre ordinateur</p>
+    <button type="button" id="choose" class="btn">Choisir un fichier</button>
+    <small id="formats" class="muted">Formats acceptés : CSV, JSON</small>
+    <input type="file" id="file" accept=".csv" hidden>
+  </div>
+
+  <label for="name" class="lbl">Nom du fichier</label>
+  <input id="name" class="field" type="text" placeholder="Aucun fichier sélectionné" readonly>
+
+  <label for="type" class="lbl">Type de fichier</label>
+  <select id="type" class="field">
+    <option value="csv">CSV</option>
+    <option value="json">JSON</option>
+  </select>
+
+  <div id="msg" class="error-box" role="alert" hidden></div>
+  <button type="button" id="send" class="btn" disabled>Importer les logs</button>
+</section>
+
+<section class="card panel" id="current" hidden>
+  <h2>Dernière importation</h2>
+  <div class="imp-head">
+    <div><strong id="c-name"></strong><br><small id="c-meta" class="muted"></small></div>
+    <span id="c-badge" class="pill ok"></span>
+  </div>
+  <div class="bar"><div id="c-bar"></div></div>
+  <small id="c-detail" class="muted"></small>
+  <div id="c-preview" hidden>
+    <h3>Aperçu des premières lignes</h3>
+    <div class="table-wrap"><table><thead id="p-head"></thead><tbody id="p-body"></tbody></table></div>
+  </div>
+</section>
+
+<section class="card panel">
+  <h2>Historique des imports</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Fichier</th><th>Format</th><th>Taille</th><th>Date</th><th>Lignes indexées</th><th>Statut</th></tr></thead>
+      <tbody id="history"><tr><td colspan="6" class="muted">Chargement…</td></tr></tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/import.js') }}"></script>{% endblock %}

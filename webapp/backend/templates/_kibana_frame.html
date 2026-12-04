@@ -1,0 +1,6 @@
+{% if kibana_src %}
+<iframe class="kibana" src="{{ kibana_src }}" title="Tableau de bord Kibana" loading="lazy"></iframe>
+{% else %}
+<p class="muted">Le tableau de bord Kibana n'est pas encore disponible. Créez-le dans Kibana (titre commençant par « SecureLog »)
+ou importez-le avec <code>scripts/kibana_import.sh</code>, puis rechargez cette page.</p>
+{% endif %}

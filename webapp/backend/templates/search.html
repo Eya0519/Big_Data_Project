@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Recherche des logs</h1>
+<p class="sub">Recherchez et filtrez les événements enregistrés dans Elasticsearch.</p>
+
+<form id="form" class="card panel filters" autocomplete="off">
+  <div class="filters-top">
+    <input id="q" class="field" type="search" placeholder="Rechercher un événement, un utilisateur…" aria-label="Recherche libre">
+    <button type="submit" class="btn">Rechercher</button>
+  </div>
+  <div class="filters-row">
+    <label>Période
+      <select id="period" class="field">
+        <option value="">Toutes les dates</option>
+        <option value="1">Dernières 24 h</option>
+        <option value="7">7 derniers jours</option>
+        <option value="30">30 derniers jours</option>
+        <option value="custom">Période personnalisée</option>
+      </select>
+    </label>
+    <label class="custom" hidden>Du <input id="from" class="field" type="date"></label>
+    <label class="custom" hidden>Au <input id="to" class="field" type="date"></label>
+    <label>Type d'événement
+      <select id="type" class="field"><option value="">Tous les types</option></select>
+    </label>
+    <label>Niveau de gravité
+      <select id="level" class="field">
+        <option value="">Tous les niveaux</option>
+        <option value="eleve">Élevée</option><option value="moyen">Moyenne</option><option value="faible">Faible</option>
+      </select>
+    </label>
+    <label>Résultat
+      <select id="result" class="field">
+        <option value="">Tous</option><option value="echec">Échec</option><option value="succes">Succès</option>
+      </select>
+    </label>
+    <label>Adresse IP
+      <input id="ip" class="field" type="text" placeholder="ex. 41.226.10.0/24">
+    </label>
+    <button type="button" id="reset" class="link-btn">Réinitialiser</button>
+  </div>
+  <div id="msg" class="error-box" role="alert" hidden></div>
+</form>
+
+<section class="card panel">
+  <div class="sec-head">
+    <h2>Résultats de recherche</h2>
+    <button type="button" id="export" class="btn ghost">Exporter (CSV)</button>
+  </div>
+  <div class="table-wrap">
+    <table class="clickable">
+      <thead><tr>
+        <th><button type="button" data-sort="timestamp">Date et heure</button></th>
+        <th>Événement</th>
+        <th><button type="button" data-sort="ip">Adresse IP</button></th>
+        <th><button type="button" data-sort="user">Utilisateur</button></th>
+        <th><button type="button" data-sort="level">Gravité</button></th>
+      </tr></thead>
+      <tbody id="rows"><tr><td colspan="5" class="muted">Chargement…</td></tr></tbody>
+    </table>
+  </div>
+  <div class="pager">
+    <small id="count" class="muted"></small>
+    <div class="pager-ctl">
+      <label>Par page
+        <select id="size" class="field small"><option>10</option><option selected>25</option><option>50</option><option>100</option></select>
+      </label>
+      <button type="button" id="prev" class="btn ghost" disabled>Précédent</button>
+      <span id="pageinfo" class="muted"></span>
+      <button type="button" id="next" class="btn ghost" disabled>Suivant</button>
+    </div>
+  </div>
+</section>
+
+<dialog id="detail" aria-labelledby="detail-title">
+  <div class="dlg-head"><h2 id="detail-title">Détail de l'événement</h2><button type="button" id="close" class="link-btn" aria-label="Fermer">✕</button></div>
+  <dl id="detail-body" class="kv"></dl>
+</dialog>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/search.js') }}"></script>{% endblock %}

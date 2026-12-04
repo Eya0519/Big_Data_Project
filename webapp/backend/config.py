@@ -36,3 +36,11 @@ class Config:
     ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "")
     ANALYST_EMAIL = os.environ.get("ANALYST_EMAIL", "")
     ANALYST_PASSWORD = os.environ.get("ANALYST_PASSWORD", "")
+
+    # --- Kibana (analyses intégrées au tableau de bord) ---------------------------------
+    # Adresse de Kibana vue depuis le conteneur de l'application (réseau Docker)
+    KIBANA_URL = os.environ.get("KIBANA_URL", "http://kibana:5601")
+    # Adresse de Kibana vue depuis le navigateur (le port est publié sur localhost uniquement)
+    KIBANA_PUBLIC_URL = os.environ.get("KIBANA_PUBLIC_URL", "http://localhost:5601")
+    # Le tableau de bord Kibana affiché est celui dont le titre contient ce texte
+    KIBANA_DASHBOARD_TITLE = os.environ.get("KIBANA_DASHBOARD_TITLE", "SecureLog")

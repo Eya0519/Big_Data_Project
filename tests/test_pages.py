@@ -73,3 +73,52 @@ def test_logout_form_closes_session(client):
     response = client.post("/logout")
     assert response.status_code in (200, 302)
     assert client.get("/dashboard").status_code == 302
+
+
+def test_import_page_has_type_selector_and_file_filter(client):
+    sign_in(client, ANALYST)
+    html = client.get("/import").get_data(as_text=True)
+    assert '<option value="csv">CSV</option>' in html and '<option value="json">JSON</option>' in html
+    assert 'accept=".csv"' in html                       # filtre initial du sélecteur de fichiers
+    assert "Importer les logs" in html and "/static/js/import.js" in html
+
+
+# --- Kibana intégré -------------------------------------------------------------------------
+
+def test_kibana_dashboard_found_by_title(monkeypatch):
+    import io
+    import json
+    from backend.services import kibana
+    kibana._cache.update(at=0.0, value=None)
+    body = json.dumps({"saved_objects": [
+        {"id": "autre", "attributes": {"title": "Autre"}},
+        {"id": "abc-123", "attributes": {"title": "SecureLog – Vue d'ensemble"}}]}).encode()
+    monkeypatch.setattr(kibana, "urlopen", lambda *a, **k: io.BytesIO(body))
+    cfg = {"KIBANA_URL": "http://kibana:5601", "KIBANA_PUBLIC_URL": "http://localhost:5601",
+           "KIBANA_DASHBOARD_TITLE": "SecureLog"}
+    assert kibana.find_dashboard_id(cfg) == "abc-123"
+    url = kibana.embed_url(cfg)
+    assert url.startswith("http://localhost:5601/app/dashboards#/view/abc-123?embed=true")
+
+
+def test_kibana_missing_shows_message_not_error(client, monkeypatch):
+    from backend.services import kibana
+    kibana._cache.update(at=0.0, value=None)
+
+    def boom(*a, **k):
+        raise OSError("kibana arrêté")
+    monkeypatch.setattr(kibana, "urlopen", boom)
+    sign_in(client, ANALYST)
+    for path in ("/dashboard", "/analyses"):
+        response = client.get(path)
+        assert response.status_code == 200
+        assert "pas encore disponible" in response.get_data(as_text=True)
+
+
+def test_kibana_iframe_shown_when_dashboard_exists(client, monkeypatch):
+    from backend.services import kibana
+    kibana._cache.update(at=10**12, value="abc-123")      # résultat déjà en mémoire
+    monkeypatch.setattr(kibana.time, "monotonic", lambda: 10**12)
+    sign_in(client, ANALYST)
+    html = client.get("/analyses").get_data(as_text=True)
+    assert '<iframe class="kibana"' in html and "abc-123" in html

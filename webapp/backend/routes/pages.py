@@ -1,5 +1,7 @@
 """Pages HTML de l'interface (gabarit commun, tableau de bord et pages à venir)."""
-from flask import Blueprint, g, render_template
+from flask import Blueprint, current_app, g, render_template
+
+from ..services import kibana
 
 bp = Blueprint("pages", __name__)
 
@@ -19,7 +21,17 @@ def _page(template, title, active, crumbs=None, **ctx):
 @bp.route("/dashboard")
 def dashboard():
     """Tableau de bord : indicateurs, évolution des événements, alertes et derniers événements."""
-    return _page("dashboard.html", "Tableau de bord", "dashboard")
+    cfg = current_app.config
+    return _page("dashboard.html", "Tableau de bord", "dashboard",
+                 kibana_src=kibana.embed_url(cfg), kibana_open=kibana.open_url(cfg))
+
+
+@bp.route("/analyses")
+def analyses():
+    """Tableau de bord Kibana en pleine page (visualisations analytiques)."""
+    cfg = current_app.config
+    return _page("analyses.html", "Analyses", "analyses",
+                 kibana_src=kibana.embed_url(cfg), kibana_open=kibana.open_url(cfg))
 
 
 def _soon(title, active, text):
@@ -28,12 +40,14 @@ def _soon(title, active, text):
 
 @bp.route("/import")
 def import_page():
-    return _soon("Importer des logs", "import", "L'import de fichiers CSV et JSON arrive à la prochaine étape.")
+    """Import de fichiers CSV ou JSON : sélecteur de type, glisser-déposer, suivi du statut."""
+    return _page("import.html", "Importer des logs", "import")
 
 
 @bp.route("/recherche")
 def search_page():
-    return _soon("Recherche des logs", "search", "La recherche avec filtres arrive à une prochaine étape.")
+    """Recherche d'événements : filtres, tableau trié et paginé, détail d'un événement, export CSV."""
+    return _page("search.html", "Recherche des logs", "search")
 
 
 @bp.route("/alertes")

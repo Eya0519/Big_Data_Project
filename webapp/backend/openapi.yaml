@@ -391,6 +391,66 @@ paths:
         "503":
           $ref: "#/components/responses/Unavailable"
 
+  /api/v1/facets:
+    get:
+      tags: [Recherche]
+      summary: Valeurs des filtres
+      description: Types d'événements et services présents dans les données (alimente les listes de la page de recherche).
+      responses:
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "200":
+          description: Valeurs distinctes.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  types:
+                    type: array
+                    items:
+                      type: string
+                  services:
+                    type: array
+                    items:
+                      type: string
+        "503":
+          $ref: "#/components/responses/Unavailable"
+
+  /api/v1/export.csv:
+    get:
+      tags: [Recherche]
+      summary: Exporter les résultats en CSV
+      description: |
+        Mêmes filtres que /search ; la pagination est ignorée. Renvoie au plus 10 000 lignes, triées comme la recherche.
+        Les cellules qui commencent par = + - ou @ sont préfixées d'une apostrophe (protection contre l'injection de
+        formules dans Excel). Chaque export est consigné dans le journal d'audit.
+      parameters:
+        - $ref: "#/components/parameters/Q"
+        - $ref: "#/components/parameters/Ip"
+        - $ref: "#/components/parameters/User"
+        - $ref: "#/components/parameters/Type"
+        - $ref: "#/components/parameters/Result"
+        - $ref: "#/components/parameters/Level"
+        - $ref: "#/components/parameters/Service"
+        - $ref: "#/components/parameters/From"
+        - $ref: "#/components/parameters/To"
+        - $ref: "#/components/parameters/Sort"
+        - $ref: "#/components/parameters/Order"
+      responses:
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "200":
+          description: Fichier CSV (UTF-8 avec BOM), envoyé en pièce jointe.
+          content:
+            text/csv:
+              schema:
+                type: string
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "503":
+          $ref: "#/components/responses/Unavailable"
+
   /api/v1/stats:
     get:
       tags: [Statistiques]

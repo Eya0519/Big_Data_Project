@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Analyses</h1>
+<p class="sub">Visualisations Kibana construites sur les logs indexés dans Elasticsearch.</p>
+<section class="card panel">
+  <div class="sec-head"><h2>Vue d'ensemble</h2><a href="{{ kibana_open }}" target="_blank" rel="noopener">Ouvrir dans Kibana ↗</a></div>
+  {% include "_kibana_frame.html" %}
+</section>
+{% endblock %}
