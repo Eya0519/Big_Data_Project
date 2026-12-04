@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Mon profil</h1>
+<p class="sub">Informations de votre compte, sécurité et activité récente.</p>
+<div id="msg" class="error-box" role="alert" hidden></div>
+<div id="info" class="info-box" role="status" hidden></div>
+
+<div class="grid2 even">
+  <section class="card panel" id="root">
+    <div class="sec-head"><h2>Informations du compte</h2></div>
+    <div class="profile-head">
+      <span class="avatar big" aria-hidden="true">{{ initial }}</span>
+      <div><strong>{{ user_email }}</strong><br><span class="pill {{ 'bad' if role == 'admin' else 'info' }}">{{ role_label }}</span></div>
+    </div>
+    <dl class="kv profile-kv">
+      <dt>Compte créé le</dt><dd id="p-created">–</dd>
+      <dt>Mot de passe modifié</dt><dd id="p-changed">–</dd>
+    </dl>
+    <h3>Vos droits</h3>
+    <ul class="rights">
+      <li>Importer des fichiers, rechercher dans les logs et exporter en CSV</li>
+      <li>Consulter les analyses Kibana et traiter les alertes (prendre en charge, résoudre)</li>
+      {% if role == 'admin' %}
+      <li>Modifier les règles de détection</li>
+      <li>Créer et consulter les comptes utilisateurs</li>
+      {% else %}
+      <li class="muted">Les règles de détection et les comptes sont réservés à l'administrateur</li>
+      {% endif %}
+    </ul>
+  </section>
+
+  <section class="card panel">
+    <div class="sec-head"><h2>Changer le mot de passe</h2></div>
+    <form id="pwd-form" class="stack" autocomplete="off">
+      <label>Mot de passe actuel<input id="pw-cur" class="field" type="password" autocomplete="current-password" required></label>
+      <label>Nouveau mot de passe <small class="muted">(8 caractères minimum)</small><input id="pw-new" class="field" type="password" autocomplete="new-password" minlength="8" required></label>
+      <label>Confirmer le nouveau mot de passe<input id="pw-conf" class="field" type="password" autocomplete="new-password" minlength="8" required></label>
+      <div><button type="submit" class="btn" id="pw-send">Enregistrer</button></div>
+    </form>
+  </section>
+</div>
+
+<section class="card panel">
+  <div class="sec-head"><h2>Activité récente</h2><small class="muted">Dix derniers événements de votre compte, y compris les tentatives de connexion échouées</small></div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Date</th><th>Événement</th><th>Adresse IP</th></tr></thead>
+      <tbody id="activity"><tr><td colspan="3" class="muted">Chargement…</td></tr></tbody>
+    </table>
+  </div>
+</section>
+
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/profile.js') }}"></script>{% endblock %}

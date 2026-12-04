@@ -9,6 +9,7 @@ Pour chaque exigence du cahier des charges (section 7), ce document indique **co
 | Accès réservé aux utilisateurs authentifiés | Protection globale : toutes les routes exigent une session, sauf une liste blanche (`/health`, `/login`, `/apidocs`, `/openapi.yaml`, fichiers statiques) | `test_api_requires_login`, `test_upload_requires_login`, `test_pages_redirect_to_login_when_signed_out`, `test_public_routes_need_no_login` | — |
 | Séparation des rôles (administrateur / analyste) | Décorateur `require_role` : 403 pour un analyste sur les routes d'administration ; règles en lecture seule pour l'analyste, y compris dans l'interface | `test_analyst_cannot_use_admin_routes`, `test_only_admin_can_edit_rules`, `test_rules_page_is_read_only_for_analyst` | Deux rôles seulement |
 | Protection des mots de passe | Hachage scrypt, jamais stocké en clair ; mot de passe de 8 caractères minimum | `test_password_is_stored_hashed`, `test_create_user_validation` | — |
+| Changement de mot de passe sûr | Le mot de passe actuel est exigé ; le nouveau fait 8 caractères au moins et diffère de l'actuel ; les erreurs sur l'actuel comptent comme des échecs de connexion (blocage après 5, code 429) ; la session est renouvelée ; l'événement est journalisé sans jamais écrire le mot de passe | `test_change_password_replaces_the_old_one`, `test_change_password_refuses_bad_requests`, `test_wrong_current_password_is_limited_after_five_tries`, `test_password_change_is_audited` | Pas de réinitialisation d'un mot de passe oublié (l'administrateur ne peut pas encore le faire pour un autre compte) |
 | Résistance au force brute sur la connexion | Verrouillage après 5 échecs en 15 minutes (compteur Redis, par IP et par compte) ; message identique pour un compte inconnu et un mauvais mot de passe (pas d'énumération de comptes) | `test_account_locks_after_five_failures`, `test_login_wrong_password_and_unknown_email_give_same_message` | Pas de limitation de débit sur les autres routes |
 | Sessions | Cookie `HttpOnly` (illisible par JavaScript) et `SameSite=Lax` (limite le CSRF), durée de 8 h, clé secrète obligatoire : l'application refuse de démarrer sans elle | `test_login_success_opens_session`, `test_logout_ends_session`, `test_deleted_account_loses_access`, `test_missing_secret_key_refuses_to_start` | Cookie non `Secure` : l'application est servie en HTTP en local (HTTPS à prévoir en production) |
 | Redirection de connexion sûre | La redirection après connexion reste sur le site (pas de redirection ouverte) | `test_login_redirect_stays_on_site` | — |
@@ -24,6 +25,7 @@ Pour chaque exigence du cahier des charges (section 7), ce document indique **co
 |---|---|---|---|
 | Les logs ne sont consultables que par des personnes autorisées | Voir « Accès réservé » ci-dessus ; le dashboard Kibana n'est affiché que dans une page protégée | `test_pages_redirect_to_login_when_signed_out` | Kibana lui-même reste ouvert à qui accède à la machine locale |
 | Pas de secret dans le dépôt | Mots de passe et clé de session lus dans `.env` ; `.env.example` ne contient que des valeurs fictives | `git ls-files` ne contient pas `.env` | — |
+| Transparence envers l'utilisateur | La page Profil affiche les dix derniers événements du compte, dont les tentatives de connexion échouées, pour détecter un usage suspect ; chacun ne voit que ses propres événements | `test_activity_lists_only_own_events_newest_first`, `test_activity_does_not_show_other_accounts` | — |
 | Pas de fuite d'information dans les erreurs | Messages de connexion identiques ; erreurs de service renvoyées en 503 sans détail technique | `test_login_wrong_password_and_unknown_email_give_same_message`, `test_analysis_failure_returns_503` | — |
 | Exports contrôlés | Export réservé aux utilisateurs connectés, limité à 10 000 lignes et journalisé | `test_export_requires_login`, `test_export_is_audited_with_filters` | — |
 
@@ -31,7 +33,7 @@ Pour chaque exigence du cahier des charges (section 7), ce document indique **co
 
 | Exigence | Moyen mis en œuvre | Preuve | Limite assumée |
 |---|---|---|---|
-| Interface fidèle aux maquettes validées | Pages réalisées d'après le prototype Figma (connexion, dashboard, import, recherche, alertes, règles) avec une mise en page commune | Captures comparées aux maquettes dans le compte rendu | La page Profil est un espace réservé |
+| Interface fidèle aux maquettes validées | Pages réalisées d'après le prototype Figma (connexion, dashboard, import, recherche, alertes, règles) avec une mise en page commune ; la page Profil, absente des maquettes, reprend les mêmes composants | Captures comparées aux maquettes dans le compte rendu | La page Profil n'existe pas dans les maquettes |
 | Navigation claire | Menu latéral avec page active, fil d'Ariane, rôle affiché | `test_active_menu_item_follows_the_page`, `test_role_badge_shows_the_role` | — |
 | Retour utilisateur compréhensible | Erreurs d'import avec numéro de ligne ; message clair si Kibana est indisponible ; filtres et tri sur la recherche et les alertes ; recherche par adresse IP | `test_kibana_missing_shows_message_not_error`, `test_login_form_shows_error_in_html` | — |
 | Choix du type de fichier à l'import | Sélecteur CSV / JSON, filtre de la boîte de dialogue, refus immédiat d'un mauvais type | `test_import_page_has_type_selector_and_file_filter` | Le filtre de la boîte de dialogue dépend du navigateur (Firefox sous Linux l'ignore) ; le contrôle fiable est celui de la page et du serveur (415) |
@@ -48,7 +50,7 @@ Pour chaque exigence du cahier des charges (section 7), ce document indique **co
 | Données invalides isolées | Les lignes non analysables vont dans l'index `logs_parse_errors`, le statut de l'import devient `partial` | `test_integration.py` | — |
 | Pas d'alerte en double, pas de perte de statut | Empreinte unique par alerte (`upsert`) : relancer l'analyse ne recrée rien et ne remet pas le statut à zéro | `test_analyze_creates_alerts_without_duplicates`, `test_rerun_keeps_status` | — |
 | Pas d'analyses simultanées | Verrou Redis et verrou de processus : une seconde demande reçoit 409 | `test_concurrent_analysis_returns_409` | — |
-| Qualité vérifiée automatiquement | 146 tests (unitaires sans Docker et d'intégration) | `pytest -q` | CI/CD prévue en semaine 6 |
+| Qualité vérifiée automatiquement | 155 tests (unitaires sans Docker et d'intégration) | `pytest -q` | CI/CD prévue en semaine 6 |
 | Persistance des données | Volumes Docker pour Elasticsearch, MongoDB et Redis | `docker compose down` puis `up` conserve les données | Pas de sauvegarde automatisée |
 
 ## 5. Performance

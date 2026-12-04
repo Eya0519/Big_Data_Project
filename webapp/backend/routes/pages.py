@@ -5,8 +5,6 @@ from ..services import kibana
 
 bp = Blueprint("pages", __name__)
 
-# Pages de la barre latérale : (adresse, titre, section). Les pages encore vides utilisent
-# le gabarit « bientôt » et seront remplacées une par une.
 ROLE_LABELS = {"admin": "Administrateur", "analyst": "Analyste"}
 
 
@@ -32,10 +30,6 @@ def analyses():
     cfg = current_app.config
     return _page("analyses.html", "Analyses", "analyses",
                  kibana_src=kibana.embed_url(cfg), kibana_open=kibana.open_url(cfg))
-
-
-def _soon(title, active, text):
-    return _page("soon.html", title, active, text=text)
 
 
 @bp.route("/import")
@@ -64,4 +58,5 @@ def rules_page():
 
 @bp.route("/profil")
 def profile_page():
-    return _soon("Profil", "profile", "La page de profil arrive à une prochaine étape.")
+    """Profil : informations du compte, changement de mot de passe, activité récente, comptes (admin)."""
+    return _page("profile.html", "Profil", "profile")

@@ -87,6 +87,46 @@ def me():
     return jsonify(auth_svc.public(g.user))
 
 
+@bp.route("/api/v1/me/password", methods=["POST"])
+def change_password():
+    """Change le mot de passe du compte connecté (JSON : current_password, new_password).
+
+    Le mot de passe actuel est exigé. Les erreurs répétées sont comptées comme des échecs de
+    connexion : après 5 essais, la route répond 429 pendant 15 minutes.
+    """
+    data = request.get_json(silent=True) or {}
+    email, ip = g.user["email"], request.remote_addr
+    if auth_svc.is_locked(ip, email):
+        auth_svc.audit("login_locked", email, ip)
+        return jsonify(error="Trop de tentatives. Réessayez dans 15 minutes."), 429
+    try:
+        auth_svc.change_password(g.user, data.get("current_password"), data.get("new_password"))
+    except ValueError as exc:
+        if "actuel est incorrect" in str(exc):
+            auth_svc.register_failure(ip, email)
+        return jsonify(error=str(exc)), 400
+    except PyMongoError:
+        log.exception("password change failed")
+        return jsonify(error="Service momentanément indisponible."), 503
+    auth_svc.clear_failures(ip, email)
+    uid = session["uid"]
+    session.clear()                      # nouvelle session après un changement de mot de passe
+    session["uid"] = uid
+    session.permanent = True
+    auth_svc.audit("password_changed", email, ip)
+    return jsonify(message="Mot de passe modifié.")
+
+
+@bp.route("/api/v1/me/activity")
+def my_activity():
+    """Les 10 derniers événements du journal d'audit liés au compte connecté."""
+    try:
+        return jsonify(events=auth_svc.recent_activity(g.user["email"]))
+    except PyMongoError:
+        log.exception("activity lookup failed")
+        return jsonify(error="Service momentanément indisponible."), 503
+
+
 @bp.route("/api/v1/users")
 @require_role("admin")
 def list_users():

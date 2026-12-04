@@ -142,7 +142,7 @@ L'application exige une connexion. Deux comptes sont créés au démarrage à pa
 | Administrateur | Tout : import, recherche, export, alertes, modification des règles de détection, création d'utilisateurs |
 | Analyste | Consultation, recherche, export, import, traitement des alertes (changement de statut). Les règles sont en lecture seule |
 
-Sécurité de l'authentification : mots de passe hachés (scrypt), cookie de session `HttpOnly` et `SameSite=Lax` valable 8 heures, verrouillage après 5 échecs en 15 minutes, journal d'audit des connexions, déconnexions, exports CSV, analyses, changements de statut d'alerte, modifications de règles et créations d'utilisateurs (collection MongoDB `audit_events`). Les imports sont tracés dans l'historique des fichiers (`/api/v1/files`).
+Sécurité de l'authentification : mots de passe hachés (scrypt), changement de mot de passe avec saisie de l'actuel (mêmes limites d'essais que la connexion), cookie de session `HttpOnly` et `SameSite=Lax` valable 8 heures, verrouillage après 5 échecs en 15 minutes, journal d'audit des connexions, déconnexions, exports CSV, analyses, changements de statut d'alerte, modifications de règles, créations d'utilisateurs et changements de mot de passe (collection MongoDB `audit_events`). Les imports sont tracés dans l'historique des fichiers (`/api/v1/files`).
 
 ## Pages de l'application
 
@@ -155,6 +155,7 @@ Sécurité de l'authentification : mots de passe hachés (scrypt), cookie de ses
 | `/recherche` | Recherche multicritères, détail d'un événement, export CSV |
 | `/alertes` | Liste des alertes, filtres (gravité, statut, adresse IP), détail, changement de statut, bouton « Analyser maintenant » |
 | `/regles` | Règles de détection (seuils, fenêtre, pays autorisés) modifiables par l'administrateur |
+| `/profil` | Informations du compte, droits du rôle, changement de mot de passe, activité récente (connexions réussies et échouées, exports, etc.) |
 
 ## Alertes
 
@@ -176,6 +177,8 @@ La documentation complète, avec un bouton « Try it out » pour chaque route, e
 |---|---|---|
 | POST | `/login`, `/logout` | Ouvrir et fermer une session |
 | GET | `/api/v1/me` | Utilisateur connecté et son rôle |
+| POST | `/api/v1/me/password` | Changer son mot de passe (mot de passe actuel exigé) |
+| GET | `/api/v1/me/activity` | Dix derniers événements d'audit du compte connecté |
 | GET, POST | `/api/v1/users` | Lister et créer des utilisateurs (administrateur) |
 | GET | `/health` | État et latence d'Elasticsearch, MongoDB et Redis (public) |
 | POST | `/upload` | Importer un fichier CSV ou JSON (champ `file`) |
@@ -247,7 +250,7 @@ pytest -v -m integration           # tests d'intégration : nécessite docker co
 pytest -q                          # tout lancer
 ```
 
-Quatre-vingt-quatorze tests unitaires (mongomock et fakeredis, sans Docker) couvrent la validation, la recherche, l'authentification et les rôles, les pages, l'export CSV et le moteur d'alertes ; les tests d'intégration complètent avec la pile réelle (146 tests au total).
+Les tests unitaires (mongomock et fakeredis, sans Docker) couvrent la validation, la recherche, l'authentification et les rôles, le profil, les pages, l'export CSV et le moteur d'alertes ; les tests d'intégration complètent avec la pile réelle (155 tests au total).
 
 Le test d'intégration principal importe un fichier, attend son indexation, retrouve ses événements par une recherche, lit un événement en détail, puis supprime ses événements de test.
 
@@ -309,7 +312,7 @@ docker compose down -v
 │   └── requirements.txt
 ├── tests/
 │   ├── test_validation.py, test_search_params.py   # tests unitaires
-│   ├── test_auth.py, test_pages.py, test_search_page.py, test_alerts.py
+│   ├── test_auth.py, test_profile.py, test_pages.py, test_search_page.py, test_alerts.py
 │   ├── test_integration.py           # tests d'intégration de l'API
 │   └── samples/                      # fichiers d'exemple valides et invalides
 └── webapp/
@@ -350,7 +353,7 @@ Les événements valides sont indexés dans `security_logs-AAAA.MM` (un index pa
 - Les fichiers déposés par l'application appartiennent à l'utilisateur root sur la machine hôte, car ils sont créés depuis le conteneur.
 - Le format JSON accepté est uniquement le NDJSON.
 - Le filtre de types de la boîte de dialogue d'import (`accept`) n'est qu'une indication du navigateur, certains environnements (Firefox sous Linux) l'ignorent. Le contrôle fiable est fait par la page (refus immédiat) et par le serveur (code 415).
-- Seuls deux comptes sont créés automatiquement ; il n'y a pas d'interface d'administration des utilisateurs (la création passe par `POST /api/v1/users`) et la page Profil est un espace réservé.
+- Seuls deux comptes sont créés automatiquement. L'administrateur crée des comptes avec l'API (`POST /api/v1/users`), sans écran dédié, et ne peut pas encore les supprimer ni réinitialiser le mot de passe d'un autre utilisateur.
 - Une alerte « connexions échouées » exige 5 échecs dans la fenêtre (5 minutes par défaut) : des échecs étalés sur plusieurs jours ne déclenchent pas cette règle.
 
 ## Feuille de route

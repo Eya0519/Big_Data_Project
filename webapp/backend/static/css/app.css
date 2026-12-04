@@ -128,3 +128,13 @@ dialog::backdrop { background:rgba(15,23,42,.45); }
 .params label { display:flex; flex-direction:column; gap:6px; font-size:.78rem; color:var(--muted); font-weight:600; }
 .params .field { margin:0; padding:9px 12px; font-weight:400; min-width:140px; }
 .params .wide { min-width:320px; }
+/* Page Profil */
+.grid2.even { grid-template-columns:1fr 1fr; }
+.avatar.big { width:56px; height:56px; font-size:1.4rem; }
+.profile-head { display:flex; align-items:center; gap:16px; margin-bottom:18px; }
+.rights { margin:6px 0 0; padding-left:20px; font-size:.9rem; line-height:1.7; }
+.stack { display:flex; flex-direction:column; gap:14px; max-width:420px; }
+.stack label { display:flex; flex-direction:column; gap:6px; font-size:.85rem; font-weight:600; }
+.stack label small { font-weight:400; }
+tr.warn-row td { background:var(--warn-bg); }
+.profile-kv { grid-template-columns:190px 1fr; }

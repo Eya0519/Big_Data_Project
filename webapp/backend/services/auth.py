@@ -41,7 +41,8 @@ def ensure_indexes():
 def public(user):
     """Version d'un compte sans le hachage du mot de passe, prête à être renvoyée par l'API."""
     return {"id": str(user["_id"]), "email": user["email"], "role": user["role"],
-            "created_at": user.get("created_at")}
+            "created_at": user.get("created_at"),
+            "credentials_changed_at": user.get("password_changed_at")}
 
 
 def create_user(email, password, role):
@@ -79,6 +80,26 @@ def verify_credentials(email, password):
     if check_password_hash(user["password_hash"], password or ""):
         return user
     return None
+
+
+def change_password(user, current, new):
+    """Change le mot de passe d'un compte. Lève ``ValueError`` (message affichable) si la demande est invalide."""
+    if not check_password_hash(user["password_hash"], current or ""):
+        raise ValueError("Le mot de passe actuel est incorrect.")
+    if not isinstance(new, str) or len(new) < MIN_PASSWORD:
+        raise ValueError(f"Le nouveau mot de passe doit contenir au moins {MIN_PASSWORD} caractères.")
+    if new == current:
+        raise ValueError("Le nouveau mot de passe doit être différent de l'actuel.")
+    ext.db.users.update_one(
+        {"_id": user["_id"]},
+        {"$set": {"password_hash": generate_password_hash(new),
+                  "password_changed_at": datetime.now(timezone.utc).isoformat()}})
+
+
+def recent_activity(email, limit=10):
+    """Derniers événements du journal d'audit concernant cette adresse (connexions, exports, etc.)."""
+    cursor = ext.db.audit_events.find({"email": normalize_email(email)}).sort("ts", -1).limit(limit)
+    return [{"ts": e["ts"], "event": e["event"], "ip": e.get("ip")} for e in cursor]
 
 
 def list_users():

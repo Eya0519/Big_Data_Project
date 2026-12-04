@@ -103,6 +103,82 @@ paths:
         "401":
           $ref: "#/components/responses/Unauthorized"
 
+  /api/v1/me/password:
+    post:
+      tags: [Authentification]
+      summary: Changer son mot de passe
+      description: |
+        Exige le mot de passe actuel. Le nouveau contient au moins 8 caractères et diffère de l'actuel.
+        Les erreurs sur le mot de passe actuel comptent comme des échecs de connexion : après 5 essais,
+        la route répond 429 pendant 15 minutes.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [current_password, new_password]
+              properties:
+                current_password:
+                  type: string
+                new_password:
+                  type: string
+                  minLength: 8
+      responses:
+        "200":
+          description: Mot de passe modifié.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "429":
+          description: Trop de tentatives.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "503":
+          $ref: "#/components/responses/Unavailable"
+
+  /api/v1/me/activity:
+    get:
+      tags: [Authentification]
+      summary: Activité récente du compte connecté
+      description: Les 10 derniers événements du journal d'audit liés à l'adresse e-mail du compte, du plus récent au plus ancien.
+      responses:
+        "200":
+          description: Événements récents.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  events:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        ts:
+                          type: string
+                          format: date-time
+                        event:
+                          type: string
+                          example: login_success
+                        ip:
+                          type: string
+                          nullable: true
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "503":
+          $ref: "#/components/responses/Unavailable"
+
   /api/v1/users:
     get:
       tags: [Authentification]
