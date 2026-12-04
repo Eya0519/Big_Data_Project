@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Règles de sécurité</h1>
+<p class="sub">Configurez les conditions utilisées pour détecter les activités suspectes.</p>
+<div id="msg" class="error-box" role="alert" hidden></div>
+<div id="info" class="info-box" role="status" hidden></div>
+
+<section class="cards" aria-label="Compteurs">
+  <div class="card"><span class="k">Règles configurées</span><strong id="k-all">–</strong></div>
+  <div class="card"><span class="k">Règles actives</span><strong id="k-on" class="good">–</strong></div>
+  <div class="card"><span class="k">Règles désactivées</span><strong id="k-off">–</strong></div>
+  <div class="card"><span class="k">Alertes générées</span><strong id="k-alerts">–</strong></div>
+</section>
+
+<section class="card panel" id="root" data-admin="{{ 'true' if role == 'admin' else 'false' }}">
+  <div class="sec-head"><h2>Liste des règles</h2>{% if role != 'admin' %}<small class="muted">Lecture seule : seul un administrateur peut modifier les règles.</small>{% endif %}</div>
+  <div id="rules"><p class="muted">Chargement…</p></div>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/rules.js') }}"></script>{% endblock %}

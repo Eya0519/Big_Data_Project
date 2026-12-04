@@ -12,7 +12,7 @@ from urllib.parse import quote, urlencode
 from urllib.request import Request, urlopen
 
 log = logging.getLogger(__name__)
-_cache = {"at": 0.0, "value": None}
+_cache = {"at": float("-inf"), "value": None}
 TTL = 30            # secondes
 # Période affichée par défaut : les 60 derniers jours (les logs importés peuvent dater de plusieurs semaines)
 TIME_RANGE = "(time:(from:now-60d,to:now))"

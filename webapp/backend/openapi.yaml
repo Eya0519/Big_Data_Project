@@ -28,6 +28,8 @@ tags:
     description: Indicateurs pour le tableau de bord
   - name: Authentification
     description: Connexion, session et gestion des comptes
+  - name: Alertes
+    description: Détection d'activités suspectes, alertes et règles de sécurité
 
 paths:
   /login:
@@ -451,6 +453,227 @@ paths:
         "503":
           $ref: "#/components/responses/Unavailable"
 
+  /api/v1/alerts:
+    get:
+      tags: [Alertes]
+      summary: Liste des alertes
+      description: Alertes triées de la plus récente à la plus ancienne, avec filtres par priorité et par statut.
+      parameters:
+        - name: ip
+          in: query
+          description: Adresse IP exacte de l'alerte.
+          schema:
+            type: string
+        - name: severity
+          in: query
+          schema:
+            type: string
+            enum: [critique, elevee, moyenne, faible]
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [nouvelle, en_cours, resolue]
+        - name: page
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: size
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+      responses:
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "200":
+          description: Page d'alertes.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  total:
+                    type: integer
+                  page:
+                    type: integer
+                  size:
+                    type: integer
+                  pages:
+                    type: integer
+                  alerts:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Alert"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+
+  /api/v1/alerts/summary:
+    get:
+      tags: [Alertes]
+      summary: Compteurs des alertes
+      responses:
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "200":
+          description: Totaux par gravité et par statut.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  total:
+                    type: integer
+                  open_critical:
+                    type: integer
+                    description: Alertes critiques non résolues.
+                  by_status:
+                    type: object
+                    additionalProperties:
+                      type: integer
+                  by_severity:
+                    type: object
+                    additionalProperties:
+                      type: integer
+
+  /api/v1/alerts/analyze:
+    post:
+      tags: [Alertes]
+      summary: Lancer l'analyse des règles actives
+      description: |
+        Applique chaque règle active aux événements indexés. Les alertes déjà connues sont mises à jour sans
+        être dupliquées et gardent leur statut. L'analyse démarre aussi automatiquement après chaque import.
+      responses:
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "200":
+          description: Résumé de l'analyse (alertes détectées et nouvelles, par règle) et nouveaux compteurs.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  rules:
+                    type: object
+                    additionalProperties:
+                      type: object
+                      properties:
+                        detected:
+                          type: integer
+                        new:
+                          type: integer
+                  summary:
+                    type: object
+                    additionalProperties: true
+        "409":
+          description: Une analyse est déjà en cours.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "503":
+          $ref: "#/components/responses/Unavailable"
+
+  /api/v1/alerts/{alert_id}:
+    patch:
+      tags: [Alertes]
+      summary: Changer le statut d'une alerte
+      parameters:
+        - name: alert_id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status:
+                  type: string
+                  enum: [nouvelle, en_cours, resolue]
+      responses:
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "200":
+          description: Alerte mise à jour (le changement est consigné dans le journal d'audit).
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Alert"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /api/v1/rules:
+    get:
+      tags: [Alertes]
+      summary: Règles de détection
+      responses:
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "200":
+          description: Règles avec leurs paramètres, leur activation et le nombre d'alertes générées.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  rules:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Rule"
+
+  /api/v1/rules/{key}:
+    put:
+      tags: [Alertes]
+      summary: Modifier une règle (administrateur)
+      description: |
+        Réservé au rôle `admin`. Paramètres acceptés : `threshold` (2 à 100) et `window_minutes` (1 à 1440) pour
+        `failed_logins`, `authorized_countries` (1 à 50 noms de pays, en anglais) pour `unauthorized_country`.
+      parameters:
+        - name: key
+          in: path
+          required: true
+          schema:
+            type: string
+            enum: [failed_logins, unauthorized_country, intrusion_attempt]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                enabled:
+                  type: boolean
+                params:
+                  type: object
+                  additionalProperties: true
+      responses:
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "200":
+          description: Règle mise à jour.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Rule"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
   /api/v1/stats:
     get:
       tags: [Statistiques]
@@ -604,6 +827,60 @@ components:
             $ref: "#/components/schemas/Error"
 
   schemas:
+    Alert:
+      type: object
+      properties:
+        id:
+          type: string
+        rule:
+          type: string
+        rule_label:
+          type: string
+        severity:
+          type: string
+          enum: [critique, elevee, moyenne, faible]
+        status:
+          type: string
+          enum: [nouvelle, en_cours, resolue]
+        ip:
+          type: string
+        country:
+          type: string
+          nullable: true
+        users:
+          type: array
+          items:
+            type: string
+        count:
+          type: integer
+        first_seen:
+          type: string
+        last_seen:
+          type: string
+        description:
+          type: string
+        handled_by:
+          type: string
+        handled_at:
+          type: string
+    Rule:
+      type: object
+      properties:
+        key:
+          type: string
+        label:
+          type: string
+        severity:
+          type: string
+        enabled:
+          type: boolean
+        params:
+          type: object
+          additionalProperties: true
+        description:
+          type: string
+        alerts:
+          type: integer
     Credentials:
       type: object
       required: [email, password]

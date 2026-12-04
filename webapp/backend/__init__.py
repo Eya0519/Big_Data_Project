@@ -6,8 +6,9 @@ from werkzeug.exceptions import RequestEntityTooLarge
 
 from . import extensions
 from .config import Config
-from .routes import api, auth, docs, health, pages, search, upload
+from .routes import alerts, api, auth, docs, health, pages, search, upload
 from .security import init_security
+from .services import alerts as alerts_svc
 from .services import auth as auth_svc
 
 
@@ -36,6 +37,11 @@ def create_app(overrides=None):
             auth_svc.seed_users(app.config)
         except Exception as exc:
             logging.getLogger(__name__).warning("user seeding skipped: %s", type(exc).__name__)
+        try:
+            alerts_svc.ensure_indexes()
+            alerts_svc.ensure_rules()
+        except Exception as exc:
+            logging.getLogger(__name__).warning("alert setup skipped: %s", type(exc).__name__)
     init_security(app)
 
     @app.errorhandler(RequestEntityTooLarge)
@@ -47,6 +53,7 @@ def create_app(overrides=None):
     app.register_blueprint(health.bp)
     app.register_blueprint(auth.bp)
     app.register_blueprint(pages.bp)
+    app.register_blueprint(alerts.bp)
     app.register_blueprint(upload.bp)
     app.register_blueprint(search.bp)
     app.register_blueprint(api.bp)

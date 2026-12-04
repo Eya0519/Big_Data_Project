@@ -14,8 +14,10 @@
   const when = (iso) => new Date(iso).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" });
   function error(text) { msg.textContent = text || ""; msg.hidden = !text; }
 
+  // Extensions (minuscules et majuscules) et type MIME : certains navigateurs Linux n'utilisent que l'un des deux
+  const ACCEPT = { csv: ".csv,.CSV,text/csv", json: ".json,.JSON,application/json" };
   function syncType() {                                  // le type pilote le filtre du sélecteur de fichiers
-    input.accept = "." + type.value;
+    input.accept = ACCEPT[type.value];
     $("formats").textContent = "Format sélectionné : " + type.value.toUpperCase();
   }
   function choose(file) {

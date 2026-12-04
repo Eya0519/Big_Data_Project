@@ -89,7 +89,7 @@ def test_kibana_dashboard_found_by_title(monkeypatch):
     import io
     import json
     from backend.services import kibana
-    kibana._cache.update(at=0.0, value=None)
+    kibana._cache.update(at=float("-inf"), value=None)
     body = json.dumps({"saved_objects": [
         {"id": "autre", "attributes": {"title": "Autre"}},
         {"id": "abc-123", "attributes": {"title": "SecureLog – Vue d'ensemble"}}]}).encode()
@@ -103,7 +103,7 @@ def test_kibana_dashboard_found_by_title(monkeypatch):
 
 def test_kibana_missing_shows_message_not_error(client, monkeypatch):
     from backend.services import kibana
-    kibana._cache.update(at=0.0, value=None)
+    kibana._cache.update(at=float("-inf"), value=None)
 
     def boom(*a, **k):
         raise OSError("kibana arrêté")

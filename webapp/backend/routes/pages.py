@@ -52,12 +52,14 @@ def search_page():
 
 @bp.route("/alertes")
 def alerts_page():
-    return _soon("Alertes", "alerts", "Le moteur d'alertes arrive à une prochaine étape.")
+    """Gestion des alertes : compteurs, liste filtrable, détail, changement de statut, analyse manuelle."""
+    return _page("alerts.html", "Alertes", "alerts", crumbs=["Alertes"])
 
 
 @bp.route("/regles")
 def rules_page():
-    return _soon("Règles de sécurité", "rules", "La gestion des règles arrive à une prochaine étape.")
+    """Règles de détection : activation et paramètres (modifiables par l'administrateur uniquement)."""
+    return _page("rules.html", "Règles de sécurité", "rules")
 
 
 @bp.route("/profil")

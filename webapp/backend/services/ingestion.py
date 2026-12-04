@@ -40,6 +40,9 @@ def refresh(doc):
     if any(doc.get(k) != v for k, v in update.items()):
         ext.db.file_metadata.update_one({"_id": doc["_id"]}, {"$set": update})
         doc.update(update)
+        if status in ("indexed", "partial"):
+            from . import alerts as alerts_svc   # import tardif : évite une dépendance circulaire
+            alerts_svc.trigger_after_import()    # analyse automatique des alertes (en arrière-plan)
     return doc
 
 

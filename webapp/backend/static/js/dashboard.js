@@ -2,7 +2,7 @@
 // Tout le texte venant des logs est inséré avec textContent (jamais innerHTML) : pas d'injection possible.
 (function () {
   const $ = (id) => document.getElementById(id);
-  const LEVELS = { eleve: ["Élevée", "bad"], moyen: ["Moyenne", "warn"], faible: ["Faible", "ok"] };
+  const LEVELS = { critique: ["Critique", "bad"], elevee: ["Élevée", "bad"], moyenne: ["Moyenne", "warn"], faible: ["Faible", "ok"] };
   const fmt = (n) => Number(n).toLocaleString("fr-FR");
 
   function fail(msg) { const e = $("error"); e.textContent = msg; e.hidden = false; }
@@ -18,11 +18,14 @@
   function cards(s) {
     $("k-events").textContent = fmt(s.totals.events);
     $("k-events-sub").textContent = fmt(s.totals.today) + " aujourd'hui";
-    $("k-high").textContent = fmt(s.totals.high_severity);
-    $("k-high-sub").textContent = s.auth_success_rate == null ? "" : "Authentifications réussies : " + s.auth_success_rate + " %";
     $("k-files").textContent = fmt(s.files.total);
     $("k-files-sub").textContent = fmt(s.files.by_status.indexed || 0) + " indexés";
     $("k-fail").textContent = fmt(s.totals.failed_auth);
+  }
+
+  function alertCards(a) {
+    $("k-high").textContent = fmt(a.total);
+    $("k-high-sub").textContent = fmt(a.open_critical) + " critique(s) non résolue(s)";
   }
 
   function chart(days) {
@@ -52,10 +55,10 @@
 
   function alerts(items) {
     const ul = $("alerts"); ul.replaceChildren();
-    if (!items.length) { ul.append(el("li", "Aucun événement de gravité élevée.", "muted")); return; }
-    items.forEach((e) => {
-      const li = el("li"); li.append(el("span", e.description || e.type_evenement));
-      const [label, cls] = LEVELS[e.niveau] || [e.niveau, "ok"]; li.append(el("span", label, "pill " + cls));
+    if (!items.length) { ul.append(el("li", "Aucune alerte. Lancez une analyse depuis la page Alertes.", "muted")); return; }
+    items.forEach((a) => {
+      const li = el("li"); li.append(el("span", a.rule_label + " – " + a.ip));
+      const [label, cls] = LEVELS[a.severity] || [a.severity, "ok"]; li.append(el("span", label, "pill " + cls));
       ul.append(li);
     });
   }
@@ -73,7 +76,8 @@
 
   Promise.allSettled([
     getJSON("/api/v1/stats").then((s) => { cards(s); chart(s.events_per_day); }),
-    getJSON("/api/v1/logs?level=eleve&size=4").then((d) => alerts(d.results)),
+    getJSON("/api/v1/alerts/summary").then(alertCards),
+    getJSON("/api/v1/alerts?size=4").then((d) => alerts(d.alerts)),
     getJSON("/api/v1/logs?size=8").then((d) => events(d.results)),
   ]).then((r) => { if (r.some((x) => x.status === "rejected" && x.reason.message !== "401")) fail("Certaines données n'ont pas pu être chargées (Elasticsearch indisponible ?)."); });
 })();

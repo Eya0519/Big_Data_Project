@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="head-row">
+  <div><h1>Gestion des alertes</h1><p class="sub">Consultez les activités suspectes détectées par le système.</p></div>
+  <button type="button" id="analyze" class="btn">Analyser maintenant</button>
+</div>
+<div id="msg" class="error-box" role="alert" hidden></div>
+<div id="info" class="info-box" role="status" hidden></div>
+
+<section class="cards" aria-label="Compteurs">
+  <div class="card"><span class="k">Total des alertes</span><strong id="k-total">–</strong></div>
+  <div class="card"><span class="k">Critiques (non résolues)</span><strong id="k-crit" class="bad">–</strong></div>
+  <div class="card"><span class="k">En cours</span><strong id="k-prog" class="warn">–</strong></div>
+  <div class="card"><span class="k">Résolues</span><strong id="k-done" class="good">–</strong></div>
+</section>
+
+<section class="card panel">
+  <div class="sec-head">
+    <h2>Liste des alertes</h2>
+    <div class="inline-filters">
+      <input id="f-ip" class="field small" type="search" placeholder="Adresse IP" aria-label="Adresse IP">
+      <select id="f-sev" class="field small" aria-label="Priorité">
+        <option value="">Tous les niveaux</option><option value="critique">Critique</option><option value="elevee">Élevée</option>
+        <option value="moyenne">Moyenne</option><option value="faible">Faible</option></select>
+      <select id="f-status" class="field small" aria-label="Statut">
+        <option value="">Tous les statuts</option><option value="nouvelle">Nouvelle</option><option value="en_cours">En cours</option><option value="resolue">Résolue</option></select>
+    </div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Type d'alerte</th><th>Date</th><th>Adresse IP</th><th>Priorité</th><th>Statut</th><th>Action</th></tr></thead>
+      <tbody id="rows"><tr><td colspan="6" class="muted">Chargement…</td></tr></tbody>
+    </table>
+  </div>
+  <div class="pager">
+    <small id="count" class="muted"></small>
+    <div class="pager-ctl">
+      <button type="button" id="prev" class="btn ghost" disabled>Précédent</button>
+      <span id="pageinfo" class="muted"></span>
+      <button type="button" id="next" class="btn ghost" disabled>Suivant</button>
+    </div>
+  </div>
+</section>
+
+<dialog id="detail" aria-labelledby="detail-title">
+  <div class="dlg-head"><h2 id="detail-title">Détail de l'alerte</h2><button type="button" id="close" class="link-btn" aria-label="Fermer">✕</button></div>
+  <dl id="detail-body" class="kv"></dl>
+  <div class="dlg-actions">
+    <a id="d-events" class="btn ghost" href="#">Voir les événements</a>
+    <button type="button" class="btn ghost" data-set="en_cours">Prendre en charge</button>
+    <button type="button" class="btn" data-set="resolue">Marquer résolue</button>
+    <button type="button" class="btn ghost" data-set="nouvelle">Rouvrir</button>
+  </div>
+</dialog>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/alerts.js') }}"></script>{% endblock %}
