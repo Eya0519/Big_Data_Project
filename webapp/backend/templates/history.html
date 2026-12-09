@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Historique des recherches</h1>
+<p class="sub">Retrouvez vos recherches récentes et relancez-les en un clic.</p>
+<div id="msg" class="error-box" role="alert" hidden></div>
+
+<section class="card panel">
+  <div class="sec-head"><h2>Recherches enregistrées</h2>
+    <label class="inline-select">Afficher
+      <select id="limit" class="field small"><option>20</option><option selected>50</option><option>100</option></select>
+    </label>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Date</th><th id="user-col" hidden>Compte</th><th>Critères</th><th>Résultats</th><th></th></tr></thead>
+      <tbody id="rows"><tr><td colspan="5" class="muted">Chargement…</td></tr></tbody>
+    </table>
+  </div>
+  <p class="muted note">Seules vos propres recherches sont listées ; un administrateur voit celles de tous les comptes.</p>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/history.js') }}"></script>{% endblock %}

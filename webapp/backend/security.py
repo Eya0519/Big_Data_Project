@@ -17,7 +17,7 @@ from .services import auth
 PUBLIC_ENDPOINTS = {"health.health", "health.home", "auth.login", "docs.apidocs", "docs.spec", "static"}
 
 
-def _wants_json():
+def wants_json():
     """Vrai pour l'API : chemins /api, /search, /upload, ou client qui demande du JSON."""
     return (request.path.startswith("/api/") or request.path in ("/search", "/upload")
             or request.accept_mimetypes.best == "application/json")
@@ -40,7 +40,7 @@ def init_security(app):
             if g.user is None:          # compte supprimé : la session n'est plus valable
                 session.clear()
         if g.user is None:
-            if _wants_json():
+            if wants_json():
                 return jsonify(error="Authentification requise."), 401
             return redirect(f"/login?next={quote(request.full_path.rstrip('?'))}")
         return None

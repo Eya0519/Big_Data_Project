@@ -9,7 +9,7 @@ from backend.services import auth
 
 ADMIN = ("admin@test.local", "admin-password-1")
 ANALYST = ("analyst@test.local", "analyst-password-1")
-PAGES = ["/dashboard", "/import", "/recherche", "/alertes", "/regles", "/profil"]
+PAGES = ["/dashboard", "/import", "/recherche", "/historique", "/alertes", "/regles", "/profil"]
 
 
 @pytest.fixture()
@@ -99,6 +99,8 @@ def test_kibana_dashboard_found_by_title(monkeypatch):
     assert kibana.find_dashboard_id(cfg) == "abc-123"
     url = kibana.embed_url(cfg)
     assert url.startswith("http://localhost:5601/app/dashboards#/view/abc-123?embed=true")
+    assert "show-time-filter=true" in url                       # le sélecteur de temps reste visible
+    assert "now-5y" in url and "refreshInterval" in url         # période large et actualisation automatique
 
 
 def test_kibana_missing_shows_message_not_error(client, monkeypatch):

@@ -1,6 +1,8 @@
 """Pages HTML de l'interface (gabarit commun, tableau de bord et pages à venir)."""
 from flask import Blueprint, current_app, g, render_template
 
+from ..errors import error_page
+
 from ..services import kibana
 
 bp = Blueprint("pages", __name__)
@@ -44,6 +46,12 @@ def search_page():
     return _page("search.html", "Recherche des logs", "search")
 
 
+@bp.route("/historique")
+def history_page():
+    """Historique des recherches : critères, nombre de résultats, bouton pour relancer une recherche."""
+    return _page("history.html", "Historique des recherches", "history")
+
+
 @bp.route("/alertes")
 def alerts_page():
     """Gestion des alertes : compteurs, liste filtrable, détail, changement de statut, analyse manuelle."""
@@ -60,3 +68,11 @@ def rules_page():
 def profile_page():
     """Profil : informations du compte, changement de mot de passe, activité récente, comptes (admin)."""
     return _page("profile.html", "Profil", "profile")
+
+
+@bp.route("/utilisateurs")
+def users_page():
+    """Gestion des comptes : liste et création (administrateur uniquement)."""
+    if g.user["role"] != "admin":
+        return error_page(403)
+    return _page("users.html", "Utilisateurs", "users")

@@ -75,8 +75,16 @@ def upload():
 
 @bp.route("/api/v1/files")
 def list_files():
-    docs = list(ext.db.file_metadata.find().sort("uploaded_at", -1).limit(50))
-    return jsonify(files=[ingestion.serialize(ingestion.refresh(d)) for d in docs])
+    """Historique des imports : filtres ``status``, ``from``, ``to``, tri ``sort``/``order``, pagination."""
+    try:
+        params = ingestion.parse_list_params(request.args)
+    except ingestion.ListError as exc:
+        return _error(str(exc))
+    try:
+        return jsonify(ingestion.list_files(params))
+    except PyMongoError:
+        log.exception("file listing failed")
+        return _error("Base de données indisponible.", 503)
 
 
 @bp.route("/api/v1/files/<file_id>")

@@ -28,29 +28,22 @@
     $("k-high-sub").textContent = fmt(a.open_critical) + " critique(s) non résolue(s)";
   }
 
-  function chart(days) {
-    const box = $("chart"); box.replaceChildren();
-    const data = days.slice(-14);
-    if (!data.length) { box.append(el("p", "Aucune donnée pour le moment.", "muted")); return; }
-    const W = 700, H = 230, base = 195, max = Math.max(...data.map((d) => d.count), 1);
-    const bw = W / data.length, ns = "http://www.w3.org/2000/svg";
-    const svg = document.createElementNS(ns, "svg"); svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
-    data.forEach((d, i) => {
-      const h = Math.max((d.count / max) * (base - 15), 2);
-      const r = document.createElementNS(ns, "rect");
-      r.setAttribute("x", i * bw + bw * 0.15); r.setAttribute("y", base - h);
-      r.setAttribute("width", bw * 0.7); r.setAttribute("height", h); r.setAttribute("rx", 4);
-      r.setAttribute("fill", d.count === max ? "#3b82f6" : "#93b4fb");
-      const t = document.createElementNS(ns, "title"); t.textContent = d.date + " : " + fmt(d.count) + " événements"; r.append(t);
-      svg.append(r);
-      if (i === 0 || i === data.length - 1 || i % 3 === 0) {
-        const x = document.createElementNS(ns, "text");
-        x.setAttribute("x", i * bw + bw / 2); x.setAttribute("y", H - 8); x.setAttribute("text-anchor", "middle");
-        x.setAttribute("font-size", "11"); x.setAttribute("fill", "#94a3b8"); x.textContent = d.date.slice(5);
-        svg.append(x);
-      }
+  let events_chart = null;
+  function chart(days) {                       // graphique Chart.js : événements par jour (14 derniers jours)
+    const data = days.slice(-14), canvas = $("chart");
+    $("chart-empty").hidden = data.length > 0; canvas.hidden = data.length === 0;
+    if (!data.length || typeof Chart === "undefined") return;
+    if (events_chart) events_chart.destroy();
+    events_chart = new Chart(canvas, {
+      type: "line",
+      data: { labels: data.map((d) => d.date.slice(5)),
+              datasets: [{ label: "Événements", data: data.map((d) => d.count), borderColor: "#3b82f6",
+                           backgroundColor: "rgba(59,130,246,.15)", fill: true, tension: .3, pointRadius: 3 }] },
+      options: { maintainAspectRatio: false, plugins: { legend: { display: false },
+                   tooltip: { callbacks: { title: (items) => data[items[0].dataIndex].date,
+                                           label: (item) => fmt(item.parsed.y) + " événements" } } },
+                 scales: { y: { beginAtZero: true, ticks: { callback: (v) => fmt(v) } } } }
     });
-    box.append(svg);
   }
 
   function alerts(items) {

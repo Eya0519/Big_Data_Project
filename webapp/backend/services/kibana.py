@@ -14,8 +14,9 @@ from urllib.request import Request, urlopen
 log = logging.getLogger(__name__)
 _cache = {"at": float("-inf"), "value": None}
 TTL = 30            # secondes
-# Période affichée par défaut : les 60 derniers jours (les logs importés peuvent dater de plusieurs semaines)
-TIME_RANGE = "(time:(from:now-60d,to:now))"
+# Période affichée par défaut : 5 ans (les logs importés peuvent être anciens), actualisée toutes les 10 secondes.
+# Le sélecteur de temps de Kibana reste affiché pour changer la période (show-time-filter).
+TIME_RANGE = "(refreshInterval:(pause:!f,value:10000),time:(from:now-5y,to:now))"
 
 
 def find_dashboard_id(config):
@@ -47,7 +48,7 @@ def embed_url(config):
     if dash is None:
         return None
     return (f"{config['KIBANA_PUBLIC_URL']}/app/dashboards#/view/{quote(dash)}"
-            f"?embed=true&_g={quote(TIME_RANGE)}")
+            f"?embed=true&show-time-filter=true&_g={quote(TIME_RANGE)}")
 
 
 def open_url(config):

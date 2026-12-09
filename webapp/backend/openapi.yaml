@@ -313,12 +313,62 @@ paths:
     get:
       tags: [Import]
       summary: Historique des imports
-      description: Les 50 derniers imports, avec leur statut mis à jour à chaque consultation.
+      description: >-
+        Liste paginée des imports, avec leur statut mis à jour à chaque consultation. Filtrable par statut
+        et par période, triable. Les filtres sont tous facultatifs.
+      parameters:
+        - name: status
+          in: query
+          description: Ne garder que les imports de ce statut.
+          schema:
+            type: string
+            enum: [pending, processing, indexed, partial, failed]
+        - name: from
+          in: query
+          description: Imports faits à partir de ce jour (AAAA-MM-JJ).
+          schema:
+            type: string
+            format: date
+        - name: to
+          in: query
+          description: Imports faits jusqu'à ce jour inclus (AAAA-MM-JJ).
+          schema:
+            type: string
+            format: date
+        - name: sort
+          in: query
+          description: Colonne de tri.
+          schema:
+            type: string
+            enum: [date, name, size, rows, status]
+            default: date
+        - name: order
+          in: query
+          schema:
+            type: string
+            enum: [asc, desc]
+            default: desc
+        - name: page
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: size
+          in: query
+          description: Imports par page (100 au maximum).
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 50
       responses:
         "401":
           $ref: "#/components/responses/Unauthorized"
+        "400":
+          $ref: "#/components/responses/BadRequest"
         "200":
-          description: Liste des fichiers importés.
+          description: Une page d'imports.
           content:
             application/json:
               schema:
@@ -328,6 +378,15 @@ paths:
                     type: array
                     items:
                       $ref: "#/components/schemas/FileRecord"
+                  total:
+                    type: integer
+                    description: Nombre d'imports correspondant aux filtres.
+                  page:
+                    type: integer
+                  size:
+                    type: integer
+                  pages:
+                    type: integer
 
   /api/v1/files/{file_id}:
     get:
@@ -393,10 +452,23 @@ paths:
     get:
       tags: [Recherche]
       summary: Historique des recherches
-      description: Les 20 dernières recherches enregistrées dans MongoDB.
+      description: >-
+        Les dernières recherches enregistrées dans MongoDB, de la plus récente à la plus ancienne.
+        Chaque compte voit les siennes ; l'administrateur voit celles de tous les comptes.
+      parameters:
+        - name: limit
+          in: query
+          description: Nombre de recherches renvoyées (de 1 à 100).
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
       responses:
         "401":
           $ref: "#/components/responses/Unauthorized"
+        "400":
+          $ref: "#/components/responses/BadRequest"
         "200":
           description: Historique.
           content:
@@ -1118,6 +1190,10 @@ components:
           additionalProperties: true
         total:
           type: integer
+        user:
+          type: string
+          nullable: true
+          description: Compte qui a lancé la recherche.
         searched_at:
           type: string
     LogDetail:

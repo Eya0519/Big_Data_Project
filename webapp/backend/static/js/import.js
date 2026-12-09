@@ -90,20 +90,46 @@
     xhr.send(form);
   });
 
+  const view = { page: 1, size: 10, sort: "date", order: "desc" };
+  let hPages = 1;
+  function historyQuery() {
+    const p = new URLSearchParams({ page: view.page, size: view.size, sort: view.sort, order: view.order });
+    [["status", "f-status"], ["from", "f-from"], ["to", "f-to"]].forEach(([k, id]) => { if ($(id).value) p.set(k, $(id).value); });
+    return p;
+  }
+  const filtered = () => Boolean($("f-status").value || $("f-from").value || $("f-to").value);
+  function emptyRow(tb, text) { tb.replaceChildren(); const tr = el("tr"), td = el("td", text, "muted"); td.colSpan = 6; tr.append(td); tb.append(tr); }
+
   async function history() {
     const tb = $("history");
+    document.querySelectorAll("th button[data-sort]").forEach((b) => {
+      const on = b.dataset.sort === view.sort; b.classList.toggle("on", on); b.classList.toggle("desc", on && view.order === "desc");
+    });
     try {
-      const r = await fetch("/api/v1/files", { headers: { Accept: "application/json" } });
+      const r = await fetch("/api/v1/files?" + historyQuery(), { headers: { Accept: "application/json" } });
       if (r.status === 401) { location.href = "/login?next=/import"; return; }
-      const files = (await r.json()).files; tb.replaceChildren();
-      if (!files.length) { const tr = el("tr"), td = el("td", "Aucun import pour le moment.", "muted"); td.colSpan = 6; tr.append(td); tb.append(tr); return; }
-      if ($("current").hidden) show(files[0]);
-      files.slice(0, 10).forEach((f) => {
+      const data = await r.json();
+      if (!r.ok) { emptyRow(tb, data.error || "Historique indisponible."); return; }
+      const files = data.files; hPages = data.pages; tb.replaceChildren();
+      if (!files.length) emptyRow(tb, filtered() ? "Aucun import ne correspond à ces filtres." : "Aucun import pour le moment.");
+      if (files.length && $("current").hidden && !filtered() && view.page === 1 && view.sort === "date" && view.order === "desc") show(files[0]);
+      files.forEach((f) => {
         const tr = el("tr"), [label, cls] = STATUS[f.status] || [f.status, "warn"];
         [f.original_name, f.format.toUpperCase(), size(f.size_bytes), when(f.uploaded_at), f.rows_indexed + " / " + f.rows_expected].forEach((v) => tr.append(el("td", v)));
         const td = el("td"); td.append(el("span", label, "pill " + cls)); tr.append(td); tb.append(tr);
       });
-    } catch (_) { tb.replaceChildren(); const tr = el("tr"), td = el("td", "Historique indisponible.", "muted"); td.colSpan = 6; tr.append(td); tb.append(tr); }
+      $("h-count").textContent = data.total + " import(s)";
+      $("h-page").textContent = "Page " + data.page + " / " + hPages;
+      $("h-prev").disabled = data.page <= 1; $("h-next").disabled = data.page >= hPages;
+    } catch (_) { emptyRow(tb, "Historique indisponible."); }
   }
+  const reload = () => { view.page = 1; history(); };
+  ["f-status", "f-from", "f-to"].forEach((id) => $(id).addEventListener("change", reload));
+  $("f-reset").addEventListener("click", () => { ["f-status", "f-from", "f-to"].forEach((id) => { $(id).value = ""; }); reload(); });
+  $("h-prev").addEventListener("click", () => { if (view.page > 1) { view.page--; history(); } });
+  $("h-next").addEventListener("click", () => { if (view.page < hPages) { view.page++; history(); } });
+  document.querySelectorAll("th button[data-sort]").forEach((b) => b.addEventListener("click", () => {
+    const k = b.dataset.sort; view.order = view.sort === k && view.order === "desc" ? "asc" : "desc"; view.sort = k; reload();
+  }));
   syncType(); history();
 })();

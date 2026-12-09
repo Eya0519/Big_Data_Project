@@ -6,6 +6,7 @@ from werkzeug.exceptions import RequestEntityTooLarge
 
 from . import extensions
 from .config import Config
+from .errors import init_errors
 from .routes import alerts, api, auth, docs, health, pages, search, upload
 from .security import init_security
 from .services import alerts as alerts_svc
@@ -43,6 +44,7 @@ def create_app(overrides=None):
         except Exception as exc:
             logging.getLogger(__name__).warning("alert setup skipped: %s", type(exc).__name__)
     init_security(app)
+    init_errors(app)
 
     @app.errorhandler(RequestEntityTooLarge)
     def too_large(_):

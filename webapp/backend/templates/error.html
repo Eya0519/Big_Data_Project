@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ title }} – SecureLog</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+</head>
+<body class="solo">
+  <div class="solo-wrap">
+    <main class="error-page">
+      <div class="logo">SECURE<span>LOG</span></div>
+      <p class="error-code">{{ status }}</p>
+      <h1>{{ title }}</h1>
+      <p class="muted">{{ text }}</p>
+      <a class="btn" href="/dashboard">Retour au tableau de bord</a>
+    </main>
+    {% include "_footer.html" %}
+  </div>
+</body>
+</html>

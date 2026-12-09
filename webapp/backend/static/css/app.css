@@ -138,3 +138,21 @@ dialog::backdrop { background:rgba(15,23,42,.45); }
 .stack label small { font-weight:400; }
 tr.warn-row td { background:var(--warn-bg); }
 .profile-kv { grid-template-columns:190px 1fr; }
+/* Pied de page, page d'erreur, historique, utilisateurs */
+.main { display:flex; flex-direction:column; }
+.content { flex:1; }
+.footer { display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px 24px; padding:18px 36px; border-top:1px solid var(--line); color:var(--muted); font-size:.8rem; background:#fff; }
+.footer a { color:var(--muted); }
+.footer a:hover { color:var(--blue); }
+body.solo { display:block; }
+.solo-wrap { min-height:100vh; display:flex; flex-direction:column; }
+.error-page { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:48px 24px; gap:6px; }
+.error-page .logo { color:var(--navy); margin:0 0 24px; }
+.error-code { font-size:5rem; font-weight:800; color:var(--blue); margin:0; line-height:1; }
+.error-page h1 { margin:8px 0 4px; }
+.error-page .btn { margin-top:18px; text-decoration:none; display:inline-block; }
+.hist-filters { margin-bottom:16px; }
+.inline-select { display:flex; align-items:center; gap:8px; font-size:.85rem; color:var(--muted); }
+.small-btn { padding:6px 12px; font-size:.8rem; text-decoration:none; display:inline-block; }
+.note { font-size:.8rem; margin:14px 0 0; }
+.info-box.ok { background:var(--ok-bg); color:var(--ok); border-color:#a7f3d0; }

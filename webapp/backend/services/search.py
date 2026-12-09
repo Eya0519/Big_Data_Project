@@ -172,10 +172,19 @@ def search(p):
     return data
 
 
-def record_history(p, data):
+def record_history(p, data, email=None):
+    """Enregistre une recherche dans l'historique, avec le compte qui l'a faite."""
     try:
         ext.db.search_history.insert_one({
             "params": p, "total": data["total"], "cached": data["cached"],
-            "searched_at": datetime.now(timezone.utc)})
+            "user": email, "searched_at": datetime.now(timezone.utc)})
     except PyMongoError as exc:
         log.warning("history not saved: %s", type(exc).__name__)
+
+
+def list_history(email, is_admin, limit=20):
+    """Dernières recherches : celles du compte, ou de tous les comptes pour un administrateur."""
+    query = {} if is_admin else {"user": email}
+    docs = ext.db.search_history.find(query).sort("searched_at", -1).limit(limit)
+    return [{"id": str(d["_id"]), "params": d["params"], "total": d["total"], "user": d.get("user"),
+             "searched_at": d["searched_at"].isoformat() + "Z"} for d in docs]

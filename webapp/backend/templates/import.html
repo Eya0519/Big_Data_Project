@@ -43,11 +43,38 @@
 
 <section class="card panel">
   <h2>Historique des imports</h2>
+  <div class="filters-row hist-filters">
+    <label>Statut
+      <select id="f-status" class="field">
+        <option value="">Tous les statuts</option>
+        <option value="pending">En attente</option><option value="processing">Indexation en cours</option>
+        <option value="indexed">Terminé</option><option value="partial">Partiellement indexé</option>
+        <option value="failed">Échec</option>
+      </select>
+    </label>
+    <label>Du <input id="f-from" class="field" type="date"></label>
+    <label>Au <input id="f-to" class="field" type="date"></label>
+    <button type="button" id="f-reset" class="link-btn">Réinitialiser</button>
+  </div>
   <div class="table-wrap">
     <table>
-      <thead><tr><th>Fichier</th><th>Format</th><th>Taille</th><th>Date</th><th>Lignes indexées</th><th>Statut</th></tr></thead>
+      <thead><tr>
+        <th><button type="button" data-sort="name">Fichier</button></th><th>Format</th>
+        <th><button type="button" data-sort="size">Taille</button></th>
+        <th><button type="button" data-sort="date">Date</button></th>
+        <th><button type="button" data-sort="rows">Lignes indexées</button></th>
+        <th><button type="button" data-sort="status">Statut</button></th>
+      </tr></thead>
       <tbody id="history"><tr><td colspan="6" class="muted">Chargement…</td></tr></tbody>
     </table>
+  </div>
+  <div class="pager">
+    <small id="h-count" class="muted"></small>
+    <div class="pager-ctl">
+      <button type="button" id="h-prev" class="btn ghost" disabled>Précédent</button>
+      <span id="h-page" class="muted"></span>
+      <button type="button" id="h-next" class="btn ghost" disabled>Suivant</button>
+    </div>
   </div>
 </section>
 {% endblock %}

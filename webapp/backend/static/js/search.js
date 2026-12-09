@@ -5,7 +5,7 @@
   const $ = (id) => document.getElementById(id);
   const LEVELS = { eleve: ["Élevée", "bad"], moyen: ["Moyenne", "warn"], faible: ["Faible", "ok"] };
   const FIELDS = ["q", "type", "level", "result", "ip", "from", "to"];
-  const state = { page: 1, size: 25, sort: "timestamp", order: "desc" };
+  const state = { page: 1, size: 50, sort: "timestamp", order: "desc" };
   let pages = 1;
 
   const el = (tag, text, cls) => { const n = document.createElement(tag); if (text !== undefined) n.textContent = text; if (cls) n.className = cls; return n; };
@@ -33,7 +33,7 @@
     FIELDS.forEach((f) => { if (p.has(f)) $(f).value = p.get(f); });
     if (p.has("from") || p.has("to")) { $("period").value = "custom"; toggleCustom(); }
     state.page = Math.max(1, parseInt(p.get("page")) || 1);
-    state.size = [10, 25, 50, 100].includes(parseInt(p.get("size"))) ? parseInt(p.get("size")) : 25;
+    state.size = [10, 25, 50, 100].includes(parseInt(p.get("size"))) ? parseInt(p.get("size")) : 50;
     state.sort = p.get("sort") || "timestamp"; state.order = p.get("order") === "asc" ? "asc" : "desc";
     $("size").value = state.size;
   }

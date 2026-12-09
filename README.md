@@ -149,12 +149,14 @@ Sécurité de l'authentification : mots de passe hachés (scrypt), changement de
 | Page | Rôle |
 |---|---|
 | `/login` | Connexion |
-| `/dashboard` | Indicateurs (événements, échecs, alertes ouvertes) et alertes récentes |
+| `/dashboard` | Indicateurs (événements, échecs, alertes ouvertes), courbe Chart.js des événements par jour, alertes récentes et derniers événements |
 | `/analyses` | Dashboard Kibana intégré (par jour, par pays, top IP, gravité) |
-| `/import` | Import CSV / JSON avec validation et suivi du statut |
-| `/recherche` | Recherche multicritères, détail d'un événement, export CSV |
+| `/import` | Import CSV / JSON avec validation et suivi du statut ; historique des imports filtrable (statut, période), triable et paginé |
+| `/recherche` | Recherche multicritères (50 résultats par page par défaut), détail d'un événement, export CSV |
+| `/historique` | Historique des recherches du compte (celles de tous les comptes pour un administrateur), avec un bouton pour relancer une recherche |
 | `/alertes` | Liste des alertes, filtres (gravité, statut, adresse IP), détail, changement de statut, bouton « Analyser maintenant » |
 | `/regles` | Règles de détection (seuils, fenêtre, pays autorisés) modifiables par l'administrateur |
+| `/utilisateurs` | Liste et création des comptes (administrateur uniquement ; un analyste reçoit une page « Accès refusé ») |
 | `/profil` | Informations du compte, droits du rôle, changement de mot de passe, activité récente (connexions réussies et échouées, exports, etc.) |
 
 ## Alertes
@@ -182,10 +184,10 @@ La documentation complète, avec un bouton « Try it out » pour chaque route, e
 | GET, POST | `/api/v1/users` | Lister et créer des utilisateurs (administrateur) |
 | GET | `/health` | État et latence d'Elasticsearch, MongoDB et Redis (public) |
 | POST | `/upload` | Importer un fichier CSV ou JSON (champ `file`) |
-| GET | `/api/v1/files` | Historique des 50 derniers imports et leur statut |
+| GET | `/api/v1/files` | Historique des imports et leur statut, avec filtres `status`, `from`, `to`, tri `sort`/`order` et pagination `page`/`size` |
 | GET | `/api/v1/files/{id}` | Détail et statut d'un import |
 | GET | `/search` | Recherche avec filtres, tri et pagination (enregistrée dans l'historique) |
-| GET | `/api/v1/searches` | Les 20 dernières recherches enregistrées |
+| GET | `/api/v1/searches` | Dernières recherches du compte (de tous les comptes pour un administrateur), paramètre `limit` |
 | GET | `/api/v1/logs` | Liste paginée des événements (mêmes filtres que `/search`) |
 | GET | `/api/v1/logs/{id}` | Détail complet d'un événement |
 | GET | `/api/v1/stats` | Statistiques globales pour le tableau de bord |
@@ -250,7 +252,7 @@ pytest -v -m integration           # tests d'intégration : nécessite docker co
 pytest -q                          # tout lancer
 ```
 
-Les tests unitaires (mongomock et fakeredis, sans Docker) couvrent la validation, la recherche, l'authentification et les rôles, le profil, les pages, l'export CSV et le moteur d'alertes ; les tests d'intégration complètent avec la pile réelle (155 tests au total).
+Les tests unitaires (mongomock et fakeredis, sans Docker) couvrent la validation, la recherche, l'authentification et les rôles, le profil, les pages, l'export CSV et le moteur d'alertes ; les tests d'intégration complètent avec la pile réelle (205 tests au total).
 
 Le test d'intégration principal importe un fichier, attend son indexation, retrouve ses événements par une recherche, lit un événement en détail, puis supprime ses événements de test.
 
@@ -347,13 +349,15 @@ Les événements valides sont indexés dans `security_logs-AAAA.MM` (un index pa
 
 - La sécurité native d'Elasticsearch et de Kibana (xpack) est **désactivée**. L'authentification est assurée par l'application Flask et les services de données ne sont joignables que depuis la machine locale (`127.0.0.1`) ou le réseau Docker. En production, il faudrait activer la sécurité Elastic (TLS, comptes) ou placer Kibana derrière un reverse proxy authentifié ; l'application n'est pas servie en HTTPS dans cet environnement.
 - Un fichier envoyé deux fois est indexé deux fois : il n'existe pas encore de détection des fichiers déjà importés.
-- Le statut d'un import est calculé à la demande, lorsqu'on le consulte.
+- Le statut d'un import est calculé à la demande, lorsqu'on le consulte ; le filtre de statut de l'historique s'appuie sur le dernier statut connu.
+- L'historique des recherches ne contient que les recherches faites après son introduction : les anciennes entrées, sans compte associé, ne sont visibles dans aucune liste.
+- Chart.js (licence MIT) est fourni avec l'application dans `static/vendor/` : aucune ressource n'est chargée depuis Internet.
 - Les résultats de recherche et les statistiques peuvent avoir jusqu'à 60 et 30 secondes de retard à cause du cache.
 - Le tri par gravité est alphabétique (`eleve`, `faible`, `moyen`) et non par niveau de criticité.
 - Les fichiers déposés par l'application appartiennent à l'utilisateur root sur la machine hôte, car ils sont créés depuis le conteneur.
 - Le format JSON accepté est uniquement le NDJSON.
 - Le filtre de types de la boîte de dialogue d'import (`accept`) n'est qu'une indication du navigateur, certains environnements (Firefox sous Linux) l'ignorent. Le contrôle fiable est fait par la page (refus immédiat) et par le serveur (code 415).
-- Seuls deux comptes sont créés automatiquement. L'administrateur crée des comptes avec l'API (`POST /api/v1/users`), sans écran dédié, et ne peut pas encore les supprimer ni réinitialiser le mot de passe d'un autre utilisateur.
+- Seuls deux comptes sont créés automatiquement. L'administrateur crée des comptes depuis la page `/utilisateurs` (ou `POST /api/v1/users`), mais ne peut pas encore les supprimer ni réinitialiser le mot de passe d'un autre utilisateur.
 - Une alerte « connexions échouées » exige 5 échecs dans la fenêtre (5 minutes par défaut) : des échecs étalés sur plusieurs jours ne déclenchent pas cette règle.
 
 ## Feuille de route

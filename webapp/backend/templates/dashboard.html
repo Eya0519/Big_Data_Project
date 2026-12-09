@@ -12,7 +12,7 @@
 </section>
 
 <section class="grid2">
-  <div class="card panel"><h2>Évolution des événements</h2><div id="chart" class="chart" role="img" aria-label="Événements par jour"></div></div>
+  <div class="card panel"><h2>Évolution des événements</h2><div class="chart"><canvas id="chart" role="img" aria-label="Nombre d'événements par jour"></canvas></div><p id="chart-empty" class="muted" hidden>Aucune donnée pour le moment.</p></div>
   <div class="card panel"><h2>Alertes récentes</h2><ul id="alerts" class="alerts"><li class="muted">Chargement…</li></ul></div>
 </section>
 
@@ -31,4 +31,5 @@
   {% include "_kibana_frame.html" %}
 </section>
 {% endblock %}
-{% block scripts %}<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='vendor/chart.umd.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>{% endblock %}

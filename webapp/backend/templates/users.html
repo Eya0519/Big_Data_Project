@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Utilisateurs</h1>
+<p class="sub">Gérez les comptes et leurs rôles. Page réservée à l'administrateur.</p>
+<div id="msg" class="error-box" role="alert" hidden></div>
+<div id="ok" class="info-box ok" role="status" hidden></div>
+
+<section class="grid2 even">
+  <div class="card panel">
+    <h2>Comptes existants</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Adresse e-mail</th><th>Rôle</th><th>Créé le</th></tr></thead>
+        <tbody id="rows"><tr><td colspan="3" class="muted">Chargement…</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+  <div class="card panel">
+    <h2>Créer un compte</h2>
+    <form id="form" class="stack" autocomplete="off">
+      <label>Adresse e-mail<input id="email" class="field" type="email" required autocomplete="off"></label>
+      <label>Mot de passe initial
+        <input id="password" class="field" type="password" minlength="8" required autocomplete="new-password">
+        <small class="muted">8 caractères au moins. Il n'est jamais affiché ni renvoyé par le serveur.</small>
+      </label>
+      <label>Rôle
+        <select id="role" class="field">
+          <option value="analyst">Analyste : importe, recherche, traite les alertes</option>
+          <option value="admin">Administrateur : tous les droits, dont les règles et les comptes</option>
+        </select>
+      </label>
+      <button type="submit" class="btn">Créer le compte</button>
+    </form>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/users.js') }}"></script>{% endblock %}

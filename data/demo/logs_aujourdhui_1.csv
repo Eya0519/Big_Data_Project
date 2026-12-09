@@ -1,0 +1,316 @@
+timestamp,ip_source,utilisateur,type_evenement,resultat,niveau,ressource,service,description
+2026-12-04T10:01:03,190.102.16.234,-,firewall,echec,moyen,port 3306,firewall,Connexion bloquee depuis 190.102.16.234 vers le port 3306 democ1
+2026-12-04T10:01:07,212.240.49.187,tony50,authentication,succes,faible,/login,auth-service,Connexion reussie pour tony50 democ1
+2026-12-04T10:01:33,144.90.91.111,-,firewall,succes,faible,port 3306,firewall,Connexion autorisee depuis 144.90.91.111 vers le port 3306 democ1
+2026-12-04T10:08:10,144.90.91.111,christina23,authentication,succes,faible,/login,auth-service,Connexion reussie pour christina23 democ1
+2026-12-04T10:10:52,209.91.78.55,cstafford,authentication,succes,faible,/login,auth-service,Connexion reussie pour cstafford democ1
+2026-12-04T10:13:09,22.3.94.224,mclaughlinpaul,intrusion_attempt,echec,eleve,/search,web-app,Intrusion suspectee : scan de ports sur /search democ1
+2026-12-04T10:17:42,209.91.78.55,christina23,intrusion_attempt,echec,eleve,/login,web-app,Intrusion suspectee : XSS sur /login democ1
+2026-12-04T10:18:37,72.49.116.34,charleslloyd,sensitive_access,succes,faible,/files/payroll.xlsx,file-server,Acces a /files/payroll.xlsx par charleslloyd democ1
+2026-12-04T10:19:38,110.101.246.86,stacy29,authentication,echec,moyen,/login,auth-service,Echec d'authentification pour stacy29 democ1
+2026-12-04T10:26:14,193.121.180.254,harrismarcia,authentication,succes,faible,/login,auth-service,Connexion reussie pour harrismarcia democ1
+2026-12-04T10:27:25,141.168.21.203,mschneider,sensitive_access,succes,faible,/files/payroll.xlsx,file-server,Acces a /files/payroll.xlsx par mschneider democ1
+2026-12-04T10:27:32,126.224.233.42,root,authentication,succes,faible,/login,auth-service,Connexion reussie pour root democ1
+2026-12-04T10:34:58,113.128.163.181,odavis,authentication,echec,moyen,/login,auth-service,Echec d'authentification pour odavis democ1
+2026-12-04T10:36:41,22.3.94.224,-,firewall,succes,faible,port 80,firewall,Connexion autorisee depuis 22.3.94.224 vers le port 80 democ1
+2026-12-04T10:38:12,220.183.73.208,rachelvega,authentication,echec,moyen,/login,auth-service,Echec d'authentification pour rachelvega democ1
+2026-12-04T10:41:30,220.183.73.208,admin,audit,succes,faible,/admin/config,admin-console,Modification de la configuration par admin democ1
+2026-12-04T10:49:28,198.96.41.153,-,firewall,succes,faible,port 3389,firewall,Connexion autorisee depuis 198.96.41.153 vers le port 3389 democ1
+2026-12-04T10:53:50,179.110.25.116,valdezbruce,authentication,succes,faible,/login,auth-service,Connexion reussie pour valdezbruce democ1
+2026-12-04T10:54:50,176.249.23.28,ehoover,authentication,succes,faible,/login,auth-service,Connexion reussie pour ehoover democ1
+2026-12-04T11:29:03,110.101.246.86,-,firewall,succes,faible,port 80,firewall,Connexion autorisee depuis 110.101.246.86 vers le port 80 democ1
+2026-12-04T11:32:58,209.91.78.55,pcox,intrusion_attempt,echec,eleve,/login,web-app,Intrusion suspectee : injection SQL sur /login democ1
+2026-12-04T11:34:54,44.170.130.82,-,firewall,echec,moyen,port 22,firewall,Connexion bloquee depuis 44.170.130.82 vers le port 22 democ1
+2026-12-04T11:35:10,17.151.122.148,charleslloyd,sensitive_access,succes,faible,db_prod,database,Acces a db_prod par charleslloyd democ1
+2026-12-04T11:57:02,90.29.255.227,-,firewall,succes,faible,port 80,firewall,Connexion autorisee depuis 90.29.255.227 vers le port 80 democ1
+2026-12-04T12:04:58,179.110.25.116,ehoover,sensitive_access,echec,eleve,/files/payroll.xlsx,file-server,Acces a /files/payroll.xlsx par ehoover refuse democ1
+2026-12-04T12:07:45,209.91.78.55,wilsonjoseph,authentication,succes,faible,/login,auth-service,Connexion reussie pour wilsonjoseph democ1
+2026-12-04T12:08:52,126.224.233.42,admin,audit,succes,faible,/admin/config,admin-console,Modification de la configuration par admin democ1
+2026-12-04T12:08:55,106.223.241.199,ehoover,authentication,succes,faible,/login,auth-service,Connexion reussie pour ehoover democ1
+2026-12-04T12:14:00,72.49.116.34,-,firewall,echec,moyen,port 3389,firewall,Connexion bloquee depuis 72.49.116.34 vers le port 3389 democ1
+2026-12-04T12:14:55,106.223.241.199,deniselong,authentication,succes,faible,/login,auth-service,Connexion reussie pour deniselong democ1
+2026-12-04T12:26:11,144.90.91.111,-,firewall,succes,faible,port 443,firewall,Connexion autorisee depuis 144.90.91.111 vers le port 443 democ1
+2026-12-04T12:27:39,40.208.46.30,charleslloyd,authentication,succes,faible,/login,auth-service,Connexion reussie pour charleslloyd democ1
+2026-12-04T12:30:31,131.108.148.173,deniselong,intrusion_attempt,echec,eleve,/login,web-app,Intrusion suspectee : injection SQL sur /login democ1
+2026-12-04T12:35:00,6.4.112.170,wilsonjoseph,authentication,succes,faible,/login,auth-service,Connexion reussie pour wilsonjoseph democ1
+2026-12-04T12:39:46,44.170.130.82,-,firewall,succes,faible,port 3306,firewall,Connexion autorisee depuis 44.170.130.82 vers le port 3306 democ1
+2026-12-04T12:41:00,113.128.163.181,-,firewall,echec,moyen,port 3389,firewall,Connexion bloquee depuis 113.128.163.181 vers le port 3389 democ1
+2026-12-04T12:47:22,72.49.116.34,harrismarcia,authentication,succes,faible,/login,auth-service,Connexion reussie pour harrismarcia democ1
+2026-12-04T12:51:33,135.91.251.217,tony50,sensitive_access,succes,faible,/files/confidential.pdf,file-server,Acces a /files/confidential.pdf par tony50 democ1
+2026-12-04T12:53:37,209.91.78.55,williamsimmons,authentication,echec,moyen,/login,auth-service,Echec d'authentification pour williamsimmons democ1
+2026-12-04T12:54:52,72.49.116.34,deniselong,sensitive_access,succes,faible,/files/confidential.pdf,file-server,Acces a /files/confidential.pdf par deniselong democ1
+2026-12-04T13:00:00,94.12.233.157,admin,authentication,echec,eleve,/login,auth-service,Echec d'authentification pour admin democ1
+2026-12-04T13:00:00,165.209.182.69,admin,authentication,echec,eleve,/login,auth-service,Echec d'authentification pour admin democ1
+2026-12-04T13:00:15,94.12.233.157,admin,authentication,echec,eleve,/login,auth-service,Echec d'authentification pour admin democ1
+2026-12-04T13:00:15,165.209.182.69,admin,authentication,echec,eleve,/login,auth-service,Echec d'authentification pour admin democ1
+2026-12-04T13:00:30,94.12.233.157,admin,authentication,echec,eleve,/login,auth-service,Echec d'authentification pour admin democ1
+2026-12-04T13:00:30,165.209.182.69,admin,authentication,echec,eleve,/login,auth-service,Echec d'authentification pour admin democ1
+2026-12-04T13:00:45,94.12.233.157,admin,authentication,echec,eleve,/login,auth-service,Echec d'authentification pour admin democ1
+2026-12-04T13:00:45,165.209.182.69,admin,authentication,echec,eleve,/login,auth-service,Echec d'authentification pour admin democ1
+2026-12-04T13:01:00,94.12.233.157,admin,authentication,echec,eleve,/login,auth-service,Echec d'authentification pour admin democ1
+2026-12-04T13:01:00,165.209.182.69,admin,authentication,echec,eleve,/login,auth-service,Echec d'authentification pour admin democ1
+2026-12-04T13:01:15,94.12.233.157,admin,authentication,echec,eleve,/login,auth-service,Echec d'authentification pour admin democ1
+2026-12-04T13:01:15,165.209.182.69,admin,authentication,echec,eleve,/login,auth-service,Echec d'authentification pour admin democ1
+2026-12-04T13:01:30,94.12.233.157,admin,authentication,echec,eleve,/login,auth-service,Echec d'authentification pour admin democ1
+2026-12-04T13:01:45,94.12.233.157,admin,authentication,echec,eleve,/login,auth-service,Echec d'authentification pour admin democ1
+2026-12-04T13:02:00,94.12.233.157,admin,authentication,succes,moyen,/login,auth-service,Connexion reussie pour admin apres echecs repetes democ1
+2026-12-04T13:02:52,17.151.122.148,cstafford,authentication,echec,moyen,/login,auth-service,Echec d'authentification pour cstafford democ1
+2026-12-04T13:05:13,72.49.116.34,harrismarcia,authentication,echec,moyen,/login,auth-service,Echec d'authentification pour harrismarcia democ1
+2026-12-04T13:07:40,55.139.149.102,-,firewall,succes,faible,port 3306,firewall,Connexion autorisee depuis 55.139.149.102 vers le port 3306 democ1
+2026-12-04T13:24:06,141.168.21.203,wilsonjoseph,authentication,succes,faible,/login,auth-service,Connexion reussie pour wilsonjoseph democ1
+2026-12-04T13:32:00,203.197.66.149,tony50,sensitive_access,succes,faible,/files/payroll.xlsx,file-server,Acces a /files/payroll.xlsx par tony50 democ1
+2026-12-04T13:38:50,179.110.25.116,root,audit,succes,faible,/admin/config,admin-console,Modification de la configuration par root democ1
+2026-12-04T13:39:43,110.101.246.86,-,firewall,succes,faible,port 3306,firewall,Connexion autorisee depuis 110.101.246.86 vers le port 3306 democ1
+2026-12-04T13:39:59,106.223.241.199,-,firewall,succes,faible,port 3389,firewall,Connexion autorisee depuis 106.223.241.199 vers le port 3389 democ1
+2026-12-04T13:41:40,180.153.238.93,williamsimmons,authentication,succes,faible,/login,auth-service,Connexion reussie pour williamsimmons democ1
+2026-12-04T13:42:51,6.4.112.170,harrismarcia,authentication,succes,faible,/login,auth-service,Connexion reussie pour harrismarcia democ1
+2026-12-04T13:46:17,106.223.241.199,thomasjeanette,sensitive_access,succes,faible,/files/confidential.pdf,file-server,Acces a /files/confidential.pdf par thomasjeanette democ1
+2026-12-04T13:49:05,17.104.50.205,root,sensitive_access,succes,faible,db_prod,database,Acces a db_prod par root democ1
+2026-12-04T13:49:42,215.131.227.241,valdezbruce,sensitive_access,succes,faible,/files/payroll.xlsx,file-server,Acces a /files/payroll.xlsx par valdezbruce democ1
+2026-12-04T13:51:07,72.49.116.34,tony50,authentication,succes,faible,/login,auth-service,Connexion reussie pour tony50 democ1
+2026-12-04T13:56:32,90.29.255.227,mschneider,sensitive_access,succes,faible,/files/payroll.xlsx,file-server,Acces a /files/payroll.xlsx par mschneider democ1
+2026-12-04T13:59:24,40.208.46.30,jennifer94,intrusion_attempt,echec,eleve,/login,web-app,Intrusion suspectee : injection SQL sur /login democ1
+2026-12-04T14:02:48,184.202.128.75,cstafford,sensitive_access,succes,faible,db_prod,database,Acces a db_prod par cstafford democ1
+2026-12-04T14:03:34,55.139.149.102,odavis,authentication,echec,moyen,/login,auth-service,Echec d'authentification pour odavis democ1
+2026-12-04T14:12:08,155.158.109.29,cstafford,authentication,succes,faible,/login,auth-service,Connexion reussie pour cstafford democ1
+2026-12-04T14:13:02,148.212.131.20,lamsabrina,intrusion_attempt,echec,eleve,/login,web-app,Intrusion suspectee : scan de ports sur /login democ1
+2026-12-04T14:27:53,209.64.110.45,odavis,authentication,succes,faible,/login,auth-service,Connexion reussie pour odavis democ1
+2026-12-04T14:28:56,155.158.109.29,stacy29,intrusion_attempt,echec,eleve,/login,web-app,Intrusion suspectee : injection SQL sur /login democ1
+2026-12-04T14:30:23,197.54.192.102,stacy29,authentication,succes,faible,/login,auth-service,Connexion reussie pour stacy29 democ1
+2026-12-04T14:42:56,131.108.148.173,rachelvega,authentication,succes,faible,/login,auth-service,Connexion reussie pour rachelvega democ1
+2026-12-04T14:44:21,141.168.21.203,wilsonjoseph,sensitive_access,succes,faible,/files/payroll.xlsx,file-server,Acces a /files/payroll.xlsx par wilsonjoseph democ1
+2026-12-04T14:47:45,55.139.149.102,admin,audit,succes,faible,/admin/roles,admin-console,Changement de role par admin democ1
+2026-12-04T14:48:38,182.87.196.11,mclaughlinpaul,authentication,succes,faible,/login,auth-service,Connexion reussie pour mclaughlinpaul democ1
+2026-12-04T14:51:24,194.244.227.2,harrismarcia,sensitive_access,succes,faible,db_prod,database,Acces a db_prod par harrismarcia democ1
+2026-12-04T15:01:58,155.158.109.29,mschneider,sensitive_access,succes,faible,db_prod,database,Acces a db_prod par mschneider democ1
+2026-12-04T15:02:58,17.104.50.205,-,firewall,echec,moyen,port 80,firewall,Connexion bloquee depuis 17.104.50.205 vers le port 80 democ1
+2026-12-04T15:10:45,210.178.249.198,-,firewall,succes,faible,port 80,firewall,Connexion autorisee depuis 210.178.249.198 vers le port 80 democ1
+2026-12-04T15:16:38,209.91.78.55,brianmoreno,authentication,succes,faible,/login,auth-service,Connexion reussie pour brianmoreno democ1
+2026-12-04T15:30:52,176.249.23.28,cstafford,sensitive_access,succes,faible,/files/confidential.pdf,file-server,Acces a /files/confidential.pdf par cstafford democ1
+2026-12-04T15:31:26,212.240.49.187,stacy29,authentication,succes,faible,/login,auth-service,Connexion reussie pour stacy29 democ1
+2026-12-04T15:34:43,210.178.249.198,-,firewall,succes,faible,port 80,firewall,Connexion autorisee depuis 210.178.249.198 vers le port 80 democ1
+2026-12-04T15:41:00,17.151.122.148,lamsabrina,authentication,succes,faible,/login,auth-service,Connexion reussie pour lamsabrina democ1
+2026-12-04T15:42:06,184.202.128.75,pcox,intrusion_attempt,echec,eleve,/search,web-app,Intrusion suspectee : scan de ports sur /search democ1
+2026-12-04T15:43:00,182.81.131.59,-,firewall,succes,faible,port 22,firewall,Connexion autorisee depuis 182.81.131.59 vers le port 22 democ1
+2026-12-04T15:43:34,113.128.163.181,admin,sensitive_access,succes,faible,/files/confidential.pdf,file-server,Acces a /files/confidential.pdf par admin democ1
+2026-12-04T15:44:50,215.131.227.241,wilsonjoseph,authentication,succes,faible,/login,auth-service,Connexion reussie pour wilsonjoseph democ1
+2026-12-04T15:48:53,144.90.91.111,jennifer94,authentication,succes,faible,/login,auth-service,Connexion reussie pour jennifer94 democ1
+2026-12-04T16:04:40,209.91.78.55,cstafford,authentication,succes,faible,/login,auth-service,Connexion reussie pour cstafford democ1
+2026-12-04T16:06:05,17.104.50.205,pcox,sensitive_access,echec,eleve,db_prod,database,Acces a db_prod par pcox refuse democ1
+2026-12-04T16:12:53,220.183.73.208,williamsimmons,authentication,succes,faible,/login,auth-service,Connexion reussie pour williamsimmons democ1
+2026-12-04T16:22:18,17.104.50.205,admin,audit,succes,faible,/admin/config,admin-console,Modification de la configuration par admin democ1
+2026-12-04T16:26:35,110.101.246.86,cstafford,authentication,echec,moyen,/login,auth-service,Echec d'authentification pour cstafford democ1
+2026-12-04T16:27:22,212.240.49.187,tony50,authentication,succes,faible,/login,auth-service,Connexion reussie pour tony50 democ1
+2026-12-04T16:29:46,179.110.25.116,jennifer94,authentication,succes,faible,/login,auth-service,Connexion reussie pour jennifer94 democ1
+2026-12-04T16:31:13,141.168.21.203,valdezbruce,authentication,succes,faible,/login,auth-service,Connexion reussie pour valdezbruce democ1
+2026-12-04T16:31:31,110.101.246.86,mclaughlinpaul,authentication,echec,moyen,/login,auth-service,Echec d'authentification pour mclaughlinpaul democ1
+2026-12-04T16:31:56,72.49.116.34,root,authentication,succes,faible,/login,auth-service,Connexion reussie pour root democ1
+2026-12-04T16:33:58,215.131.227.241,williamsimmons,authentication,echec,moyen,/login,auth-service,Echec d'authentification pour williamsimmons democ1
+2026-12-04T16:37:40,213.136.227.3,ehoover,intrusion_attempt,echec,eleve,/search,web-app,Intrusion suspectee : brute force sur /search democ1
+2026-12-04T16:39:14,179.110.25.116,pcox,authentication,succes,faible,/login,auth-service,Connexion reussie pour pcox democ1
+2026-12-04T16:39:48,203.197.66.149,harrismarcia,authentication,succes,faible,/login,auth-service,Connexion reussie pour harrismarcia democ1
+2026-12-04T16:42:16,148.212.131.20,pcox,authentication,succes,faible,/login,auth-service,Connexion reussie pour pcox democ1
+2026-12-04T16:46:00,40.208.46.30,deniselong,authentication,succes,faible,/login,auth-service,Connexion reussie pour deniselong democ1
+2026-12-04T16:46:09,155.158.109.29,root,intrusion_attempt,echec,eleve,/search,web-app,Intrusion suspectee : brute force sur /search democ1
+2026-12-04T17:00:02,17.104.50.205,ehoover,authentication,succes,faible,/login,auth-service,Connexion reussie pour ehoover democ1
+2026-12-04T17:04:49,194.244.227.2,christina23,authentication,echec,moyen,/login,auth-service,Echec d'authentification pour christina23 democ1
+2026-12-04T17:05:59,40.208.46.30,stacy29,authentication,succes,faible,/login,auth-service,Connexion reussie pour stacy29 democ1
+2026-12-04T17:10:17,198.96.41.153,pcox,authentication,echec,moyen,/login,auth-service,Echec d'authentification pour pcox democ1
+2026-12-04T17:13:38,213.136.227.3,stacy29,authentication,succes,faible,/login,auth-service,Connexion reussie pour stacy29 democ1
+2026-12-04T17:27:16,44.170.130.82,thomasjeanette,authentication,succes,faible,/login,auth-service,Connexion reussie pour thomasjeanette democ1
+2026-12-04T17:28:41,17.104.50.205,root,authentication,succes,faible,/login,auth-service,Connexion reussie pour root democ1
+2026-12-04T17:43:41,215.131.227.241,harrismarcia,authentication,succes,faible,/login,auth-service,Connexion reussie pour harrismarcia democ1
+2026-12-04T17:45:11,135.91.251.217,deniselong,intrusion_attempt,echec,eleve,/search,web-app,Intrusion suspectee : injection SQL sur /search democ1
+2026-12-04T17:45:26,193.121.180.254,-,firewall,succes,faible,port 3389,firewall,Connexion autorisee depuis 193.121.180.254 vers le port 3389 democ1
+2026-12-04T17:46:44,72.49.116.34,tony50,intrusion_attempt,echec,eleve,/api/users,web-app,Intrusion suspectee : scan de ports sur /api/users democ1
+2026-12-04T18:15:44,141.168.21.203,brianmoreno,authentication,succes,faible,/login,auth-service,Connexion reussie pour brianmoreno democ1
+2026-12-04T18:16:47,40.208.46.30,odavis,authentication,succes,faible,/login,auth-service,Connexion reussie pour odavis democ1
+2026-12-04T18:19:18,131.108.148.173,ehoover,authentication,succes,faible,/login,auth-service,Connexion reussie pour ehoover democ1
+2026-12-04T18:21:48,184.202.128.75,-,firewall,succes,faible,port 443,firewall,Connexion autorisee depuis 184.202.128.75 vers le port 443 democ1
+2026-12-04T18:23:21,144.90.91.111,harrismarcia,authentication,echec,moyen,/login,auth-service,Echec d'authentification pour harrismarcia democ1
+2026-12-04T18:24:44,44.170.130.82,jennifer94,authentication,succes,faible,/login,auth-service,Connexion reussie pour jennifer94 democ1
+2026-12-04T18:26:21,180.153.238.93,jennifer94,authentication,succes,faible,/login,auth-service,Connexion reussie pour jennifer94 democ1
+2026-12-04T18:38:29,17.104.50.205,tony50,authentication,succes,faible,/login,auth-service,Connexion reussie pour tony50 democ1
+2026-12-04T18:38:51,103.108.28.238,odavis,authentication,succes,faible,/login,auth-service,Connexion reussie pour odavis democ1
+2026-12-04T18:39:05,198.96.41.153,harrismarcia,authentication,succes,faible,/login,auth-service,Connexion reussie pour harrismarcia democ1
+2026-12-04T18:42:58,184.202.128.75,wilsonjoseph,sensitive_access,succes,faible,/files/confidential.pdf,file-server,Acces a /files/confidential.pdf par wilsonjoseph democ1
+2026-12-04T18:44:31,179.110.25.116,-,firewall,succes,faible,port 22,firewall,Connexion autorisee depuis 179.110.25.116 vers le port 22 democ1
+2026-12-04T18:47:49,148.212.131.20,admin,authentication,echec,moyen,/login,auth-service,Echec d'authentification pour admin democ1
+2026-12-04T18:49:36,209.91.78.55,stacy29,authentication,echec,moyen,/login,auth-service,Echec d'authentification pour stacy29 democ1
+2026-12-04T19:04:11,209.64.110.45,tony50,sensitive_access,echec,eleve,/files/payroll.xlsx,file-server,Acces a /files/payroll.xlsx par tony50 refuse democ1
+2026-12-04T19:04:57,203.197.66.149,-,firewall,succes,faible,port 22,firewall,Connexion autorisee depuis 203.197.66.149 vers le port 22 democ1
+2026-12-04T19:10:33,141.168.21.203,-,firewall,echec,moyen,port 80,firewall,Connexion bloquee depuis 141.168.21.203 vers le port 80 democ1
+2026-12-04T19:18:13,213.136.227.3,lamsabrina,authentication,succes,faible,/login,auth-service,Connexion reussie pour lamsabrina democ1
+2026-12-04T19:18:28,40.208.46.30,admin,audit,succes,faible,/admin/roles,admin-console,Changement de role par admin democ1
+2026-12-04T19:26:22,194.244.227.2,mclaughlinpaul,authentication,succes,faible,/login,auth-service,Connexion reussie pour mclaughlinpaul democ1
+2026-12-04T19:33:38,198.96.41.153,-,firewall,succes,faible,port 443,firewall,Connexion autorisee depuis 198.96.41.153 vers le port 443 democ1
+2026-12-04T19:35:04,182.87.196.11,odavis,sensitive_access,succes,faible,/files/payroll.xlsx,file-server,Acces a /files/payroll.xlsx par odavis democ1
+2026-12-04T19:37:08,198.96.41.153,tony50,sensitive_access,succes,faible,/files/payroll.xlsx,file-server,Acces a /files/payroll.xlsx par tony50 democ1
+2026-12-04T19:39:11,210.178.249.198,root,sensitive_access,succes,faible,db_prod,database,Acces a db_prod par root democ1
+2026-12-04T19:40:36,197.54.192.102,thomasjeanette,authentication,succes,faible,/login,auth-service,Connexion reussie pour thomasjeanette democ1
+2026-12-04T19:44:01,6.4.112.170,admin,authentication,succes,faible,/login,auth-service,Connexion reussie pour admin democ1
+2026-12-04T19:44:41,144.90.91.111,root,authentication,succes,faible,/login,auth-service,Connexion reussie pour root democ1
+2026-12-04T19:59:51,126.224.233.42,-,firewall,succes,faible,port 3389,firewall,Connexion autorisee depuis 126.224.233.42 vers le port 3389 democ1
+2026-12-04T20:01:09,209.64.110.45,odavis,authentication,succes,faible,/login,auth-service,Connexion reussie pour odavis democ1
+2026-12-04T20:03:24,22.3.94.224,stacy29,sensitive_access,succes,faible,/files/payroll.xlsx,file-server,Acces a /files/payroll.xlsx par stacy29 democ1
+2026-12-04T20:04:16,194.49.228.65,root,intrusion_attempt,echec,eleve,/api/users,web-app,Intrusion suspectee : scan de ports sur /api/users democ1
+2026-12-04T20:08:27,203.197.66.149,-,firewall,succes,faible,port 22,firewall,Connexion autorisee depuis 203.197.66.149 vers le port 22 democ1
+2026-12-04T20:08:54,72.49.116.34,-,firewall,echec,moyen,port 3306,firewall,Connexion bloquee depuis 72.49.116.34 vers le port 3306 democ1
+2026-12-04T20:08:55,144.90.91.111,stacy29,authentication,succes,faible,/login,auth-service,Connexion reussie pour stacy29 democ1
+2026-12-04T20:10:52,197.54.192.102,root,audit,succes,faible,/admin/roles,admin-console,Changement de role par root democ1
+2026-12-04T20:11:50,182.81.131.59,mclaughlinpaul,sensitive_access,succes,faible,/files/payroll.xlsx,file-server,Acces a /files/payroll.xlsx par mclaughlinpaul democ1
+2026-12-04T20:21:54,113.128.163.181,cstafford,intrusion_attempt,echec,eleve,/login,web-app,Intrusion suspectee : brute force sur /login democ1
+2026-12-04T20:22:07,203.197.66.149,pcox,sensitive_access,succes,faible,db_prod,database,Acces a db_prod par pcox democ1
+2026-12-04T20:45:21,113.128.163.181,deniselong,authentication,succes,faible,/login,auth-service,Connexion reussie pour deniselong democ1
+2026-12-04T20:45:36,203.197.66.149,ehoover,sensitive_access,succes,faible,/files/payroll.xlsx,file-server,Acces a /files/payroll.xlsx par ehoover democ1
+2026-12-04T20:56:11,44.170.130.82,root,authentication,succes,faible,/login,auth-service,Connexion reussie pour root democ1
+2026-12-04T21:04:18,180.153.238.93,rachelvega,authentication,echec,moyen,/login,auth-service,Echec d'authentification pour rachelvega democ1
+2026-12-04T21:13:55,197.54.192.102,rachelvega,authentication,succes,faible,/login,auth-service,Connexion reussie pour rachelvega democ1
+2026-12-04T21:17:32,135.91.251.217,-,firewall,succes,faible,port 3389,firewall,Connexion autorisee depuis 135.91.251.217 vers le port 3389 democ1
+2026-12-04T21:17:56,179.110.25.116,root,audit,succes,faible,/admin/users,admin-console,Creation de compte par root democ1
+2026-12-04T21:25:47,113.128.163.181,wilsonjoseph,authentication,succes,faible,/login,auth-service,Connexion reussie pour wilsonjoseph democ1
+2026-12-04T21:35:31,90.29.255.227,admin,authentication,echec,moyen,/login,auth-service,Echec d'authentification pour admin democ1
+2026-12-04T21:37:39,131.108.148.173,rachelvega,authentication,succes,faible,/login,auth-service,Connexion reussie pour rachelvega democ1
+2026-12-04T21:49:27,110.101.246.86,williamsimmons,authentication,succes,faible,/login,auth-service,Connexion reussie pour williamsimmons democ1
+2026-12-04T22:03:00,212.240.49.187,root,sensitive_access,echec,eleve,/files/payroll.xlsx,file-server,Acces a /files/payroll.xlsx par root refuse democ1
+2026-12-04T22:12:36,44.170.130.82,stacy29,authentication,succes,faible,/login,auth-service,Connexion reussie pour stacy29 democ1
+2026-12-04T22:16:11,198.96.41.153,mschneider,authentication,succes,faible,/login,auth-service,Connexion reussie pour mschneider democ1
+2026-12-04T22:17:28,182.81.131.59,valdezbruce,sensitive_access,succes,faible,db_prod,database,Acces a db_prod par valdezbruce democ1
+2026-12-04T22:17:31,176.249.23.28,-,firewall,succes,faible,port 80,firewall,Connexion autorisee depuis 176.249.23.28 vers le port 80 democ1
+2026-12-04T22:22:26,40.208.46.30,lamsabrina,authentication,succes,faible,/login,auth-service,Connexion reussie pour lamsabrina democ1
+2026-12-04T22:24:10,126.224.233.42,tony50,authentication,succes,faible,/login,auth-service,Connexion reussie pour tony50 democ1
+2026-12-04T22:34:30,131.108.148.173,-,firewall,succes,faible,port 22,firewall,Connexion autorisee depuis 131.108.148.173 vers le port 22 democ1
+2026-12-04T22:46:46,209.91.78.55,cstafford,intrusion_attempt,echec,eleve,/api/users,web-app,Intrusion suspectee : injection SQL sur /api/users democ1
+2026-12-04T22:59:41,106.223.241.199,mclaughlinpaul,authentication,succes,faible,/login,auth-service,Connexion reussie pour mclaughlinpaul democ1
+2026-12-04T23:00:21,212.240.49.187,root,authentication,echec,moyen,/login,auth-service,Echec d'authentification pour root democ1
+2026-12-04T23:03:42,72.49.116.34,jennifer94,authentication,succes,faible,/login,auth-service,Connexion reussie pour jennifer94 democ1
+2026-12-04T23:06:54,40.208.46.30,thomasjeanette,authentication,succes,faible,/login,auth-service,Connexion reussie pour thomasjeanette democ1
+2026-12-04T23:24:05,190.102.16.234,root,authentication,succes,faible,/login,auth-service,Connexion reussie pour root democ1
+2026-12-04T23:34:09,6.4.112.170,harrismarcia,authentication,succes,faible,/login,auth-service,Connexion reussie pour harrismarcia democ1
+2026-12-04T23:45:04,55.139.149.102,admin,intrusion_attempt,echec,eleve,/api/users,web-app,Intrusion suspectee : injection SQL sur /api/users democ1
+2026-12-04T23:47:45,209.64.110.45,christina23,authentication,succes,faible,/login,auth-service,Connexion reussie pour christina23 democ1
+2026-12-04T23:55:34,113.128.163.181,-,firewall,succes,faible,port 3306,firewall,Connexion autorisee depuis 113.128.163.181 vers le port 3306 democ1
+2026-12-04T23:58:17,72.49.116.34,ehoover,sensitive_access,echec,eleve,db_prod,database,Acces a db_prod par ehoover refuse democ1
+2026-12-05T00:04:27,103.108.28.238,mschneider,authentication,echec,moyen,/login,auth-service,Echec d'authentification pour mschneider democ1
+2026-12-05T00:07:40,55.139.149.102,charleslloyd,authentication,succes,faible,/login,auth-service,Connexion reussie pour charleslloyd democ1
+2026-12-05T00:08:26,209.91.78.55,admin,audit,succes,faible,/admin/users,admin-console,Creation de compte par admin democ1
+2026-12-05T00:11:26,215.131.227.241,charleslloyd,intrusion_attempt,echec,eleve,/login,web-app,Intrusion suspectee : brute force sur /login democ1
+2026-12-05T00:15:09,22.3.94.224,valdezbruce,authentication,succes,faible,/login,auth-service,Connexion reussie pour valdezbruce democ1
+2026-12-05T00:20:42,184.202.128.75,mclaughlinpaul,authentication,succes,faible,/login,auth-service,Connexion reussie pour mclaughlinpaul democ1
+2026-12-05T00:20:59,110.101.246.86,deniselong,sensitive_access,echec,eleve,db_prod,database,Acces a db_prod par deniselong refuse democ1
+2026-12-05T00:28:25,148.212.131.20,tony50,authentication,echec,moyen,/login,auth-service,Echec d'authentification pour tony50 democ1
+2026-12-05T00:30:51,40.208.46.30,rachelvega,authentication,echec,moyen,/login,auth-service,Echec d'authentification pour rachelvega democ1
+2026-12-05T00:33:33,126.224.233.42,thomasjeanette,intrusion_attempt,echec,eleve,/search,web-app,Intrusion suspectee : injection SQL sur /search democ1
+2026-12-05T00:36:06,220.183.73.208,thomasjeanette,sensitive_access,succes,faible,/files/payroll.xlsx,file-server,Acces a /files/payroll.xlsx par thomasjeanette democ1
+2026-12-05T00:41:06,135.91.251.217,mclaughlinpaul,authentication,succes,faible,/login,auth-service,Connexion reussie pour mclaughlinpaul democ1
+2026-12-05T00:43:34,194.244.227.2,brianmoreno,authentication,succes,faible,/login,auth-service,Connexion reussie pour brianmoreno democ1
+2026-12-05T00:48:21,176.249.23.28,lamsabrina,authentication,succes,faible,/login,auth-service,Connexion reussie pour lamsabrina democ1
+2026-12-05T00:56:06,72.49.116.34,charleslloyd,authentication,succes,faible,/login,auth-service,Connexion reussie pour charleslloyd democ1
+2026-12-05T00:58:25,110.101.246.86,harrismarcia,authentication,succes,faible,/login,auth-service,Connexion reussie pour harrismarcia democ1
+2026-12-05T01:09:08,155.158.109.29,-,firewall,succes,faible,port 443,firewall,Connexion autorisee depuis 155.158.109.29 vers le port 443 democ1
+2026-12-05T01:10:45,72.49.116.34,stacy29,authentication,succes,faible,/login,auth-service,Connexion reussie pour stacy29 democ1
+2026-12-05T01:18:01,220.183.73.208,mclaughlinpaul,intrusion_attempt,echec,eleve,/api/users,web-app,Intrusion suspectee : brute force sur /api/users democ1
+2026-12-05T01:18:57,72.49.116.34,thomasjeanette,authentication,echec,moyen,/login,auth-service,Echec d'authentification pour thomasjeanette democ1
+2026-12-05T01:24:25,148.212.131.20,charleslloyd,authentication,succes,faible,/login,auth-service,Connexion reussie pour charleslloyd democ1
+2026-12-05T01:33:39,190.102.16.234,mschneider,authentication,succes,faible,/login,auth-service,Connexion reussie pour mschneider democ1
+2026-12-05T01:33:56,197.54.192.102,-,firewall,succes,faible,port 22,firewall,Connexion autorisee depuis 197.54.192.102 vers le port 22 democ1
+2026-12-05T01:37:02,190.102.16.234,wilsonjoseph,authentication,succes,faible,/login,auth-service,Connexion reussie pour wilsonjoseph democ1
+2026-12-05T01:40:46,106.223.241.199,valdezbruce,intrusion_attempt,echec,eleve,/login,web-app,Intrusion suspectee : XSS sur /login democ1
+2026-12-05T01:42:41,182.81.131.59,christina23,authentication,succes,faible,/login,auth-service,Connexion reussie pour christina23 democ1
+2026-12-05T01:45:48,40.208.46.30,deniselong,intrusion_attempt,echec,eleve,/login,web-app,Intrusion suspectee : XSS sur /login democ1
+2026-12-05T01:47:41,44.170.130.82,rachelvega,authentication,succes,faible,/login,auth-service,Connexion reussie pour rachelvega democ1
+2026-12-05T01:48:17,209.64.110.45,thomasjeanette,sensitive_access,succes,faible,db_prod,database,Acces a db_prod par thomasjeanette democ1
+2026-12-05T01:48:35,72.49.116.34,christina23,sensitive_access,succes,faible,/files/payroll.xlsx,file-server,Acces a /files/payroll.xlsx par christina23 democ1
+2026-12-05T01:52:13,131.108.148.173,admin,authentication,succes,faible,/login,auth-service,Connexion reussie pour admin democ1
+2026-12-05T02:04:21,210.178.249.198,deniselong,authentication,succes,faible,/login,auth-service,Connexion reussie pour deniselong democ1
+2026-12-05T02:05:18,144.90.91.111,mschneider,authentication,succes,faible,/login,auth-service,Connexion reussie pour mschneider democ1
+2026-12-05T02:08:25,176.249.23.28,-,firewall,echec,moyen,port 443,firewall,Connexion bloquee depuis 176.249.23.28 vers le port 443 democ1
+2026-12-05T02:19:59,6.4.112.170,admin,sensitive_access,succes,faible,/files/payroll.xlsx,file-server,Acces a /files/payroll.xlsx par admin democ1
+2026-12-05T02:28:40,103.108.28.238,valdezbruce,authentication,echec,moyen,/login,auth-service,Echec d'authentification pour valdezbruce democ1
+2026-12-05T02:31:42,90.29.255.227,williamsimmons,authentication,succes,faible,/login,auth-service,Connexion reussie pour williamsimmons democ1
+2026-12-05T02:35:30,182.87.196.11,valdezbruce,authentication,succes,faible,/login,auth-service,Connexion reussie pour valdezbruce democ1
+2026-12-05T02:43:30,141.168.21.203,brianmoreno,sensitive_access,echec,eleve,/files/payroll.xlsx,file-server,Acces a /files/payroll.xlsx par brianmoreno refuse democ1
+2026-12-05T02:52:46,179.110.25.116,-,firewall,succes,faible,port 3389,firewall,Connexion autorisee depuis 179.110.25.116 vers le port 3389 democ1
+2026-12-05T03:09:02,194.244.227.2,thomasjeanette,sensitive_access,echec,eleve,/files/payroll.xlsx,file-server,Acces a /files/payroll.xlsx par thomasjeanette refuse democ1
+2026-12-05T03:09:20,197.54.192.102,brianmoreno,authentication,succes,faible,/login,auth-service,Connexion reussie pour brianmoreno democ1
+2026-12-05T03:11:08,90.29.255.227,jennifer94,authentication,succes,faible,/login,auth-service,Connexion reussie pour jennifer94 democ1
+2026-12-05T03:13:19,126.224.233.42,-,firewall,echec,moyen,port 443,firewall,Connexion bloquee depuis 126.224.233.42 vers le port 443 democ1
+2026-12-05T03:26:38,148.212.131.20,ehoover,sensitive_access,succes,faible,db_prod,database,Acces a db_prod par ehoover democ1
+2026-12-05T03:31:19,197.54.192.102,rachelvega,authentication,succes,faible,/login,auth-service,Connexion reussie pour rachelvega democ1
+2026-12-05T03:37:24,17.104.50.205,stacy29,authentication,succes,faible,/login,auth-service,Connexion reussie pour stacy29 democ1
+2026-12-05T03:43:24,180.153.238.93,lamsabrina,sensitive_access,echec,eleve,/files/payroll.xlsx,file-server,Acces a /files/payroll.xlsx par lamsabrina refuse democ1
+2026-12-05T03:44:33,44.170.130.82,wilsonjoseph,authentication,succes,faible,/login,auth-service,Connexion reussie pour wilsonjoseph democ1
+2026-12-05T03:45:22,106.223.241.199,mschneider,sensitive_access,succes,faible,/files/confidential.pdf,file-server,Acces a /files/confidential.pdf par mschneider democ1
+2026-12-05T03:45:59,113.128.163.181,-,firewall,succes,faible,port 443,firewall,Connexion autorisee depuis 113.128.163.181 vers le port 443 democ1
+2026-12-05T03:46:10,213.136.227.3,brianmoreno,authentication,succes,faible,/login,auth-service,Connexion reussie pour brianmoreno democ1
+2026-12-05T03:50:27,180.153.238.93,stacy29,authentication,succes,faible,/login,auth-service,Connexion reussie pour stacy29 democ1
+2026-12-05T04:01:21,106.223.241.199,jennifer94,intrusion_attempt,echec,eleve,/api/users,web-app,Intrusion suspectee : brute force sur /api/users democ1
+2026-12-05T04:26:07,131.108.148.173,thomasjeanette,authentication,succes,faible,/login,auth-service,Connexion reussie pour thomasjeanette democ1
+2026-12-05T04:26:28,55.139.149.102,-,firewall,succes,faible,port 443,firewall,Connexion autorisee depuis 55.139.149.102 vers le port 443 democ1
+2026-12-05T04:34:16,193.121.180.254,wilsonjoseph,authentication,succes,faible,/login,auth-service,Connexion reussie pour wilsonjoseph democ1
+2026-12-05T04:35:44,141.168.21.203,brianmoreno,sensitive_access,succes,faible,/files/payroll.xlsx,file-server,Acces a /files/payroll.xlsx par brianmoreno democ1
+2026-12-05T04:37:44,113.128.163.181,-,firewall,succes,faible,port 80,firewall,Connexion autorisee depuis 113.128.163.181 vers le port 80 democ1
+2026-12-05T04:39:27,213.136.227.3,mschneider,authentication,succes,faible,/login,auth-service,Connexion reussie pour mschneider democ1
+2026-12-05T04:41:28,131.108.148.173,odavis,authentication,succes,faible,/login,auth-service,Connexion reussie pour odavis democ1
+2026-12-05T04:44:22,22.3.94.224,wilsonjoseph,intrusion_attempt,echec,eleve,/api/users,web-app,Intrusion suspectee : injection SQL sur /api/users democ1
+2026-12-05T04:49:04,135.91.251.217,admin,authentication,succes,faible,/login,auth-service,Connexion reussie pour admin democ1
+2026-12-05T05:01:58,209.91.78.55,mclaughlinpaul,authentication,echec,moyen,/login,auth-service,Echec d'authentification pour mclaughlinpaul democ1
+2026-12-05T05:03:02,17.151.122.148,cstafford,authentication,succes,faible,/login,auth-service,Connexion reussie pour cstafford democ1
+2026-12-05T05:03:12,22.3.94.224,harrismarcia,authentication,succes,faible,/login,auth-service,Connexion reussie pour harrismarcia democ1
+2026-12-05T05:03:21,155.158.109.29,odavis,authentication,succes,faible,/login,auth-service,Connexion reussie pour odavis democ1
+2026-12-05T05:03:23,193.121.180.254,thomasjeanette,authentication,succes,faible,/login,auth-service,Connexion reussie pour thomasjeanette democ1
+2026-12-05T05:18:49,110.101.246.86,deniselong,authentication,succes,faible,/login,auth-service,Connexion reussie pour deniselong democ1
+2026-12-05T05:20:39,40.208.46.30,mschneider,authentication,echec,moyen,/login,auth-service,Echec d'authentification pour mschneider democ1
+2026-12-05T05:26:02,197.54.192.102,harrismarcia,authentication,succes,faible,/login,auth-service,Connexion reussie pour harrismarcia democ1
+2026-12-05T05:26:24,131.108.148.173,mclaughlinpaul,authentication,echec,moyen,/login,auth-service,Echec d'authentification pour mclaughlinpaul democ1
+2026-12-05T05:28:47,180.153.238.93,root,authentication,succes,faible,/login,auth-service,Connexion reussie pour root democ1
+2026-12-05T05:34:38,110.101.246.86,thomasjeanette,authentication,echec,moyen,/login,auth-service,Echec d'authentification pour thomasjeanette democ1
+2026-12-05T05:52:56,203.197.66.149,charleslloyd,intrusion_attempt,echec,eleve,/api/users,web-app,Intrusion suspectee : XSS sur /api/users democ1
+2026-12-05T05:54:14,215.131.227.241,deniselong,sensitive_access,succes,faible,db_prod,database,Acces a db_prod par deniselong democ1
+2026-12-05T05:55:36,148.212.131.20,-,firewall,succes,faible,port 3389,firewall,Connexion autorisee depuis 148.212.131.20 vers le port 3389 democ1
+2026-12-05T05:57:44,72.49.116.34,rachelvega,authentication,succes,faible,/login,auth-service,Connexion reussie pour rachelvega democ1
+2026-12-05T06:04:19,72.49.116.34,valdezbruce,sensitive_access,succes,faible,db_prod,database,Acces a db_prod par valdezbruce democ1
+2026-12-05T06:07:40,182.81.131.59,brianmoreno,intrusion_attempt,echec,eleve,/api/users,web-app,Intrusion suspectee : brute force sur /api/users democ1
+2026-12-05T06:23:33,40.208.46.30,wilsonjoseph,intrusion_attempt,echec,eleve,/login,web-app,Intrusion suspectee : scan de ports sur /login democ1
+2026-12-05T06:33:33,215.131.227.241,root,audit,succes,faible,/admin/roles,admin-console,Changement de role par root democ1
+2026-12-05T06:51:03,209.91.78.55,brianmoreno,authentication,echec,moyen,/login,auth-service,Echec d'authentification pour brianmoreno democ1
+2026-12-05T06:55:58,179.110.25.116,lamsabrina,authentication,succes,faible,/login,auth-service,Connexion reussie pour lamsabrina democ1
+2026-12-05T06:59:43,113.128.163.181,wilsonjoseph,authentication,echec,moyen,/login,auth-service,Echec d'authentification pour wilsonjoseph democ1
+2026-12-05T07:25:43,212.240.49.187,christina23,authentication,succes,faible,/login,auth-service,Connexion reussie pour christina23 democ1
+2026-12-05T07:25:46,17.104.50.205,mclaughlinpaul,sensitive_access,succes,faible,db_prod,database,Acces a db_prod par mclaughlinpaul democ1
+2026-12-05T07:29:47,106.223.241.199,tony50,sensitive_access,succes,faible,/files/payroll.xlsx,file-server,Acces a /files/payroll.xlsx par tony50 democ1
+2026-12-05T07:40:48,215.131.227.241,brianmoreno,authentication,succes,faible,/login,auth-service,Connexion reussie pour brianmoreno democ1
+2026-12-05T07:41:27,203.197.66.149,brianmoreno,authentication,succes,faible,/login,auth-service,Connexion reussie pour brianmoreno democ1
+2026-12-05T07:42:38,190.102.16.234,-,firewall,succes,faible,port 22,firewall,Connexion autorisee depuis 190.102.16.234 vers le port 22 democ1
+2026-12-05T08:06:24,182.87.196.11,rachelvega,authentication,echec,moyen,/login,auth-service,Echec d'authentification pour rachelvega democ1
+2026-12-05T08:06:27,212.240.49.187,christina23,authentication,succes,faible,/login,auth-service,Connexion reussie pour christina23 democ1
+2026-12-05T08:11:10,131.108.148.173,charleslloyd,intrusion_attempt,echec,eleve,/search,web-app,Intrusion suspectee : XSS sur /search democ1
+2026-12-05T08:12:49,209.91.78.55,lamsabrina,authentication,succes,faible,/login,auth-service,Connexion reussie pour lamsabrina democ1
+2026-12-05T08:16:57,72.49.116.34,admin,intrusion_attempt,echec,eleve,/login,web-app,Intrusion suspectee : brute force sur /login democ1
+2026-12-05T08:20:35,176.249.23.28,pcox,authentication,succes,faible,/login,auth-service,Connexion reussie pour pcox democ1
+2026-12-05T08:24:02,197.54.192.102,root,audit,succes,faible,/admin/roles,admin-console,Changement de role par root democ1
+2026-12-05T08:27:53,141.168.21.203,pcox,intrusion_attempt,echec,eleve,/search,web-app,Intrusion suspectee : scan de ports sur /search democ1
+2026-12-05T08:30:01,182.87.196.11,williamsimmons,authentication,succes,faible,/login,auth-service,Connexion reussie pour williamsimmons democ1
+2026-12-05T08:38:06,209.91.78.55,cstafford,authentication,echec,moyen,/login,auth-service,Echec d'authentification pour cstafford democ1
+2026-12-05T08:41:05,215.131.227.241,christina23,authentication,echec,moyen,/login,auth-service,Echec d'authentification pour christina23 democ1
+2026-12-05T08:43:10,176.249.23.28,rachelvega,authentication,succes,faible,/login,auth-service,Connexion reussie pour rachelvega democ1
+2026-12-05T08:44:31,194.49.228.65,rachelvega,authentication,succes,faible,/login,auth-service,Connexion reussie pour rachelvega democ1
+2026-12-05T08:46:11,135.91.251.217,christina23,authentication,succes,faible,/login,auth-service,Connexion reussie pour christina23 democ1
+2026-12-05T08:46:37,193.121.180.254,pcox,authentication,succes,faible,/login,auth-service,Connexion reussie pour pcox democ1
+2026-12-05T08:49:58,194.49.228.65,valdezbruce,sensitive_access,succes,faible,/files/confidential.pdf,file-server,Acces a /files/confidential.pdf par valdezbruce democ1
+2026-12-05T08:57:18,113.128.163.181,tony50,sensitive_access,echec,eleve,db_prod,database,Acces a db_prod par tony50 refuse democ1
+2026-12-05T08:58:26,215.131.227.241,-,firewall,succes,faible,port 443,firewall,Connexion autorisee depuis 215.131.227.241 vers le port 443 democ1
+2026-12-05T08:58:48,197.54.192.102,stacy29,sensitive_access,succes,faible,/files/payroll.xlsx,file-server,Acces a /files/payroll.xlsx par stacy29 democ1
+2026-12-05T09:02:19,131.108.148.173,rachelvega,authentication,succes,faible,/login,auth-service,Connexion reussie pour rachelvega democ1
+2026-12-05T09:03:34,184.202.128.75,mschneider,sensitive_access,echec,eleve,db_prod,database,Acces a db_prod par mschneider refuse democ1
+2026-12-05T09:03:39,148.212.131.20,thomasjeanette,authentication,succes,faible,/login,auth-service,Connexion reussie pour thomasjeanette democ1
+2026-12-05T09:36:28,197.54.192.102,williamsimmons,intrusion_attempt,echec,eleve,/login,web-app,Intrusion suspectee : XSS sur /login democ1
+2026-12-05T09:37:13,135.91.251.217,christina23,authentication,succes,faible,/login,auth-service,Connexion reussie pour christina23 democ1
+2026-12-05T09:37:19,220.183.73.208,jennifer94,sensitive_access,succes,faible,/files/confidential.pdf,file-server,Acces a /files/confidential.pdf par jennifer94 democ1
+2026-12-05T09:41:31,148.212.131.20,wilsonjoseph,authentication,echec,moyen,/login,auth-service,Echec d'authentification pour wilsonjoseph democ1
+2026-12-05T09:45:38,179.110.25.116,charleslloyd,authentication,echec,moyen,/login,auth-service,Echec d'authentification pour charleslloyd democ1
+2026-12-05T09:47:09,210.178.249.198,cstafford,authentication,succes,faible,/login,auth-service,Connexion reussie pour cstafford democ1
+2026-12-05T09:48:05,135.91.251.217,deniselong,authentication,echec,moyen,/login,auth-service,Echec d'authentification pour deniselong democ1
+2026-12-05T09:51:17,209.64.110.45,mclaughlinpaul,authentication,echec,moyen,/login,auth-service,Echec d'authentification pour mclaughlinpaul democ1
+2026-12-05T09:53:47,141.168.21.203,-,firewall,echec,moyen,port 22,firewall,Connexion bloquee depuis 141.168.21.203 vers le port 22 democ1
+2026-12-05T09:57:26,44.170.130.82,christina23,sensitive_access,succes,faible,/files/payroll.xlsx,file-server,Acces a /files/payroll.xlsx par christina23 democ1

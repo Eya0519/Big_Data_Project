@@ -14,10 +14,15 @@
       <a href="/dashboard" class="{{ 'active' if active == 'dashboard' }}">Tableau de bord</a>
       <a href="/import" class="{{ 'active' if active == 'import' }}">Importer des logs</a>
       <a href="/recherche" class="{{ 'active' if active == 'search' }}">Recherche des logs</a>
+      <a href="/historique" class="{{ 'active' if active == 'history' }}">Historique des recherches</a>
       <a href="/analyses" class="{{ 'active' if active == 'analyses' }}">Analyses (Kibana)</a>
       <p class="nav-title">Sécurité</p>
       <a href="/alertes" class="{{ 'active' if active == 'alerts' }}">Alertes</a>
       <a href="/regles" class="{{ 'active' if active == 'rules' }}">Règles de sécurité</a>
+      {% if role == 'admin' %}
+      <p class="nav-title">Administration</p>
+      <a href="/utilisateurs" class="{{ 'active' if active == 'users' }}">Utilisateurs</a>
+      {% endif %}
       <p class="nav-title">Compte</p>
       <a href="/profil" class="{{ 'active' if active == 'profile' }}">Profil</a>
       <form method="post" action="/logout" class="logout">
@@ -39,6 +44,7 @@
     <main class="content">
       {% block content %}{% endblock %}
     </main>
+    {% include "_footer.html" %}
   </div>
   {% block scripts %}{% endblock %}
 </body>
