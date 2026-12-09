@@ -21,6 +21,7 @@
     $("k-files").textContent = fmt(s.files.total);
     $("k-files-sub").textContent = fmt(s.files.by_status.indexed || 0) + " indexés";
     $("k-fail").textContent = fmt(s.totals.failed_auth);
+    $("k-rate").textContent = s.auth_success_rate === null || s.auth_success_rate === undefined ? "–" : String(s.auth_success_rate).replace(".", ",") + " %";
   }
 
   function alertCards(a) {

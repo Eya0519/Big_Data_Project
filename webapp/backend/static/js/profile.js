@@ -6,7 +6,9 @@
     login_success: "Connexion réussie", login_failure: "Tentative de connexion échouée", login_locked: "Compte verrouillé (trop d'échecs)",
     logout: "Déconnexion", password_changed: "Mot de passe modifié", export_csv: "Export CSV",
     alerts_analyzed: "Analyse des alertes", alert_status_changed: "Changement de statut d'une alerte",
-    rule_updated: "Modification d'une règle", user_created: "Création d'un compte",
+    rule_updated: "Modification d'une règle", user_created: "Création d'un compte", file_imported: "Import d'un fichier",
+    rule_tested: "Essai à blanc d'une règle", rule_silenced: "Règle mise en sourdine", rule_unsilenced: "Sourdine levée",
+    notification_tested: "Test des notifications", report_generated: "Rapport mensuel généré", audit_exported: "Export du journal d'audit",
   };
   const el = (tag, text, cls) => { const n = document.createElement(tag); if (text !== undefined) n.textContent = text; if (cls) n.className = cls; return n; };
   const date = (ts) => { if (!ts) return "–"; const d = new Date(ts); return isNaN(d) ? String(ts) : d.toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" }); };

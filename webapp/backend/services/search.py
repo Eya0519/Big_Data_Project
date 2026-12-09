@@ -185,6 +185,6 @@ def record_history(p, data, email=None):
 def list_history(email, is_admin, limit=20):
     """Dernières recherches : celles du compte, ou de tous les comptes pour un administrateur."""
     query = {} if is_admin else {"user": email}
-    docs = ext.db.search_history.find(query).sort("searched_at", -1).limit(limit)
+    docs = ext.db.search_history.find(query).sort([("searched_at", -1), ("_id", -1)]).limit(limit)
     return [{"id": str(d["_id"]), "params": d["params"], "total": d["total"], "user": d.get("user"),
              "searched_at": d["searched_at"].isoformat() + "Z"} for d in docs]

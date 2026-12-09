@@ -12,6 +12,8 @@
   <div class="card"><span class="k">Alertes générées</span><strong id="k-alerts">–</strong></div>
 </section>
 
+{% if role == 'admin' %}<div class="head-row"><p class="sub">Chaque nouvelle alerte crée une notification dans l'application (cloche) et part sur les canaux externes configurés (Discord, webhook). Une règle en sourdine continue de créer des alertes, sans notification.</p>
+  <button type="button" id="discord-test" class="btn ghost">Tester les canaux externes</button></div>{% endif %}
 <section class="card panel" id="root" data-admin="{{ 'true' if role == 'admin' else 'false' }}">
   <div class="sec-head"><h2>Liste des règles</h2>{% if role != 'admin' %}<small class="muted">Lecture seule : seul un administrateur peut modifier les règles.</small>{% endif %}</div>
   <div id="rules"><p class="muted">Chargement…</p></div>

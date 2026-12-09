@@ -29,6 +29,19 @@
     const s = await api("/api/v1/alerts/summary");
     $("k-total").textContent = s.total; $("k-crit").textContent = s.open_critical;
     $("k-prog").textContent = s.by_status.en_cours; $("k-done").textContent = s.by_status.resolue;
+    $("k-mttr").textContent = s.mttr_minutes === null ? "–" : duration(s.mttr_minutes);
+    const w = s.worker, parts = [];
+    if (!w) parts.push("Analyse automatique : aucun passage récent (le service alert-worker est-il démarré ?).");
+    else parts.push("Analyse automatique : dernier passage " + dateTime(w.at) + (w.ok ? "" : " (échec : " + w.error + ")") + ", toutes les " + w.interval + " s.");
+    const ext = [s.discord_configured && "Discord", s.webhook_configured && "webhook"].filter(Boolean);
+    parts.push("Notifications : application (cloche)" + (ext.length ? ", " + ext.join(", ") : "") + ".");
+    $("auto").textContent = parts.join(" ");
+  }
+  function duration(min) {
+    if (min < 1) return "< 1 min";
+    if (min < 90) return Math.round(min) + " min";
+    if (min < 2880) return (min / 60).toFixed(1).replace(".", ",") + " h";
+    return (min / 1440).toFixed(1).replace(".", ",") + " j";
   }
 
   async function load() {
@@ -76,7 +89,7 @@
     const b = $("analyze"); b.disabled = true; b.textContent = "Analyse en cours…"; error(""); info("");
     try {
       const r = await api("/api/v1/alerts/analyze", { method: "POST", body: "{}" });
-      const parts = Object.entries(r.rules).map(([k, v]) => (RULES[k] || k) + " : " + v.detected + " détectée(s), " + v.new + " nouvelle(s)");
+      const parts = Object.entries(r.rules).map(([k, v]) => (RULES[k] || k) + " : " + v.detected + " détectée(s), " + v.new + " nouvelle(s), " + (v.notified + v.in_app) + " notification(s)");
       info("Analyse terminée. " + (parts.join(" · ") || "Aucune règle active."));
       page = 1; await Promise.all([load(), summary()]);
     } catch (e) { if (e.message !== "401") error(e.message); }

@@ -114,7 +114,7 @@ def test_api_requires_login(app):
 
 def test_analyze_creates_alerts_without_duplicates(admin, fake_events):
     first = admin.post("/api/v1/alerts/analyze").get_json()
-    assert first["rules"]["failed_logins"] == {"detected": 1, "new": 1}
+    assert first["rules"]["failed_logins"] == {"detected": 1, "new": 1, "notified": 0, "in_app": 1}
     assert first["summary"]["total"] == 3
     second = admin.post("/api/v1/alerts/analyze").get_json()
     assert all(r["new"] == 0 for r in second["rules"].values()) and second["summary"]["total"] == 3
@@ -193,14 +193,14 @@ def test_rules_listed_with_defaults_and_descriptions(analyst):
     rules = analyst.get("/api/v1/rules").get_json()["rules"]
     assert [r["key"] for r in rules] == ["failed_logins", "unauthorized_country", "intrusion_attempt"]
     first = rules[0]
-    assert first["params"] == {"threshold": 5, "window_minutes": 5} and "5 échecs" in first["description"]
+    assert first["params"] == {"threshold": 5, "window_minutes": 5, "auto_block": True} and "5 échecs" in first["description"]
     assert "Tunisia, France" in rules[1]["description"]
 
 
 def test_only_admin_can_edit_rules(analyst, admin):
     assert analyst.put("/api/v1/rules/failed_logins", json={"enabled": False}).status_code == 403
     r = admin.put("/api/v1/rules/failed_logins", json={"params": {"threshold": 8, "window_minutes": 2}, "enabled": True})
-    assert r.status_code == 200 and r.get_json()["params"] == {"threshold": 8, "window_minutes": 2}
+    assert r.status_code == 200 and r.get_json()["params"] == {"threshold": 8, "window_minutes": 2, "auto_block": True}
     assert ext.db.audit_events.find_one({"event": "rule_updated"})["email"] == ADMIN[0]
 
 
