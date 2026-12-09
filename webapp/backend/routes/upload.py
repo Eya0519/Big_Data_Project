@@ -5,11 +5,12 @@ from datetime import datetime, timezone
 
 from bson import ObjectId
 from bson.errors import InvalidId
-from flask import Blueprint, current_app, jsonify, request
+from flask import Blueprint, current_app, g, jsonify, request
 from pymongo.errors import PyMongoError
 from werkzeug.utils import secure_filename
 
 from .. import extensions as ext
+from ..services import auth as auth_svc
 from ..services import ingestion, validation
 
 log = logging.getLogger(__name__)
@@ -67,6 +68,7 @@ def upload():
     log.info("file accepted: %s (%d rows)", stored, result["rows"])
 
     file_id = str(doc["_id"])
+    auth_svc.audit("file_imported", g.user["email"], request.remote_addr, file=original, format=fmt, rows=result["rows"], file_id=file_id)
     return jsonify(message="Fichier accepté, ingestion en cours.",
                    file=ingestion.serialize(doc),
                    preview=result["preview"],

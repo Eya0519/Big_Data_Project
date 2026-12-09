@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="head-row">
+  <div><h1>Journal d'audit</h1><p class="sub">Qui a fait quoi, quand et depuis quelle adresse. Page réservée à l'administrateur.</p></div>
+  <a id="export" class="btn ghost" href="/api/v1/audit/export.csv">Exporter en CSV</a>
+</div>
+<div id="msg" class="error-box" role="alert" hidden></div>
+
+<section class="card panel">
+  <div class="sec-head">
+    <h2>Événements tracés</h2>
+    <div class="inline-filters">
+      <select id="f-event" class="field small" aria-label="Type d'événement"><option value="">Tous les événements</option></select>
+      <input id="f-email" class="field small" type="search" placeholder="Compte" aria-label="Compte">
+      <input id="f-ip" class="field small" type="search" placeholder="Adresse IP" aria-label="Adresse IP">
+      <label class="inline-label">Du <input id="f-from" class="field small" type="date"></label>
+      <label class="inline-label">Au <input id="f-to" class="field small" type="date"></label>
+    </div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Date</th><th>Événement</th><th>Compte</th><th>Adresse IP</th><th>Détails</th></tr></thead>
+      <tbody id="rows"><tr><td colspan="5" class="muted">Chargement…</td></tr></tbody>
+    </table>
+  </div>
+  <div class="pager">
+    <small id="count" class="muted"></small>
+    <div class="pager-ctl">
+      <button type="button" id="prev" class="btn ghost" disabled>Précédent</button>
+      <span id="pageinfo" class="muted"></span>
+      <button type="button" id="next" class="btn ghost" disabled>Suivant</button>
+    </div>
+  </div>
+  <p class="note">Le journal est en lecture seule : aucune action de l'application ne permet de modifier ou de supprimer une entrée. Les mots de passe n'y figurent jamais.</p>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/audit.js') }}"></script>{% endblock %}

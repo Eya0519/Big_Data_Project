@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="head-row no-print">
+  <div><h1>Rapport mensuel de conformité</h1><p class="sub">Synthèse d'un mois d'activité de sécurité. Page réservée à l'administrateur.</p></div>
+  <div class="inline-filters">
+    <label class="inline-label">Mois <input id="month" class="field small" type="month"></label>
+    <button type="button" id="print" class="btn ghost">Imprimer / PDF</button>
+    <a id="csv" class="btn ghost" href="/api/v1/reports/monthly.csv">Télécharger en CSV</a>
+  </div>
+</div>
+<div id="msg" class="error-box no-print" role="alert" hidden></div>
+<div id="report" hidden>
+  <p class="print-only">SecureLog · Rapport mensuel de conformité</p>
+  <h2 id="r-title"></h2>
+  <p class="muted" id="r-meta"></p>
+  <section class="cards" aria-label="Indicateurs du mois">
+    <div class="card"><span class="k">Événements analysés</span><strong id="r-events">–</strong></div>
+    <div class="card"><span class="k">Taux de réussite des connexions</span><strong id="r-rate">–</strong><small id="r-rate-sub" class="muted"></small></div>
+    <div class="card"><span class="k">Alertes créées</span><strong id="r-alerts">–</strong><small id="r-alerts-sub" class="muted"></small></div>
+    <div class="card"><span class="k">Délai moyen de résolution</span><strong id="r-mttr">–</strong></div>
+  </section>
+  <section class="card panel"><h2>Points de contrôle</h2><ul id="r-checks" class="checks"></ul></section>
+  <div class="grid2 even">
+    <section class="card panel"><h2>Échecs d'authentification : adresses IP</h2><div class="table-wrap"><table><thead><tr><th>Adresse IP</th><th>Échecs</th></tr></thead><tbody id="r-ips"></tbody></table></div></section>
+    <section class="card panel"><h2>Échecs d'authentification : pays</h2><div class="table-wrap"><table><thead><tr><th>Pays</th><th>Échecs</th></tr></thead><tbody id="r-countries"></tbody></table></div></section>
+  </div>
+  <div class="grid2 even">
+    <section class="card panel"><h2>Alertes par gravité</h2><div class="table-wrap"><table><thead><tr><th>Gravité</th><th>Alertes</th></tr></thead><tbody id="r-sev"></tbody></table></div></section>
+    <section class="card panel"><h2>Activité tracée (journal d'audit)</h2><div class="table-wrap"><table><thead><tr><th>Action</th><th>Nombre</th></tr></thead><tbody id="r-audit"></tbody></table></div></section>
+  </div>
+  <section class="card panel"><h2>Imports</h2><p id="r-imports"></p></section>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/reports.js') }}"></script>{% endblock %}
