@@ -7,6 +7,7 @@ from pymongo.errors import PyMongoError
 
 from ..security import require_role
 from ..services import auth as auth_svc
+from ..services import blocklist
 
 log = logging.getLogger(__name__)
 bp = Blueprint("auth", __name__)
@@ -58,9 +59,11 @@ def login():
     if user is None:
         auth_svc.register_failure(ip, email)
         auth_svc.audit("login_failure", email, ip)
+        blocklist.record_login_failure(ip)      # au 5e échec depuis cette IP, elle est bloquée
         return _login_failed("Identifiants invalides.", 401, email, next_url)
 
     auth_svc.clear_failures(ip, email)
+    blocklist.clear_failures(ip)
     session.clear()                      # nouvelle session à chaque connexion
     session["uid"] = str(user["_id"])
     session.permanent = True

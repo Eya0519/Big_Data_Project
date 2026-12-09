@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>IP bloquées</h1>
+<p class="sub">Adresses refusées par l'application après des échecs répétés. Page réservée à l'administrateur.</p>
+<div id="msg" class="error-box" role="alert" hidden></div>
+<div id="ok" class="info-box ok" role="status" hidden></div>
+
+<section class="cards three" aria-label="Indicateurs">
+  <div class="card"><span class="k">Blocages en cours</span><strong id="k-active">–</strong></div>
+  <div class="card"><span class="k">Dont automatiques</span><strong id="k-auto">–</strong></div>
+  <div class="card"><span class="k">Seuil de blocage</span><strong id="k-threshold">–</strong><small class="muted">échecs de connexion</small></div>
+</section>
+
+<section class="grid2 even">
+  <div class="card panel">
+    <div class="sec-head"><h2>Adresses</h2>
+      <label class="inline-label"><input id="only-active" type="checkbox" checked> Blocages en cours seulement</label></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Adresse IP</th><th>Origine</th><th>Depuis</th><th>Fin</th><th>Requêtes refusées</th><th></th></tr></thead>
+        <tbody id="rows"><tr><td colspan="6" class="muted">Chargement…</td></tr></tbody>
+      </table>
+    </div>
+    <p class="note">Les adresses locales, de confiance (<code>TRUSTED_IPS</code>) et privées ne sont jamais bloquées automatiquement. Un blocage automatique expire seul.</p>
+  </div>
+  <div class="card panel">
+    <h2>Bloquer une adresse</h2>
+    <form id="form" class="stack" autocomplete="off">
+      <label>Adresse IP<input id="ip" class="field" required placeholder="203.0.113.7"></label>
+      <label>Motif<input id="reason" class="field" maxlength="200" placeholder="Facultatif"></label>
+      <label>Durée
+        <select id="minutes" class="field">
+          <option value="60">1 heure</option><option value="1440">24 heures</option>
+          <option value="10080">7 jours</option><option value="0">Sans fin</option>
+        </select>
+      </label>
+      <button type="submit" class="btn">Bloquer</button>
+    </form>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/blocklist.js') }}"></script>{% endblock %}
