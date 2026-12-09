@@ -7,3 +7,8 @@ data/json/*
 !data/json/.gitkeep
 data/.tmp/
 .pytest_cache/
+
+htmlcov/
+coverage.xml
+.coverage
+reports/

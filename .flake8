@@ -1,0 +1,6 @@
+[flake8]
+max-line-length = 170
+exclude = .git,__pycache__,.venv,data
+per-file-ignores =
+    # les fixtures pytest importées d'un autre fichier de test sont « redéfinies » par leurs paramètres
+    tests/*: F811, F401

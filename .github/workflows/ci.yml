@@ -1,0 +1,186 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      deploy_production:
+        description: "Déployer en production (manuel)"
+        type: boolean
+        default: false
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PYTHON_VERSION: "3.11"
+  IMAGE: ghcr.io/${{ github.repository_owner }}/securelog-webapp
+
+jobs:
+  # 1. Linting (flake8) : style et erreurs évidentes
+  lint:
+    name: Lint (flake8)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "${{ env.PYTHON_VERSION }}", cache: pip}
+      - run: pip install flake8
+      - run: flake8
+
+  # 2. Tests unitaires (sans Docker) avec couverture : le job échoue sous 70 %
+  unit-tests:
+    name: Tests unitaires et couverture
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "${{ env.PYTHON_VERSION }}", cache: pip}
+      - run: pip install -r requirements-dev.txt
+      - name: pytest
+        run: pytest -m "not integration" --cov=webapp/backend --cov-report=term-missing --cov-report=xml --cov-report=html --cov-fail-under=70
+      - name: Résumé de couverture
+        if: always()
+        run: |
+          python - >> "$GITHUB_STEP_SUMMARY" <<'PY'
+          import xml.etree.ElementTree as ET
+          rate = float(ET.parse("coverage.xml").getroot().get("line-rate")) * 100
+          print(f"### Couverture : {rate:.1f} %")
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coverage-report
+          path: |
+            htmlcov/
+            coverage.xml
+
+  # 3. Tests d'intégration : la vraie pile Docker (Elasticsearch, Logstash, Kafka, MongoDB, Redis, application)
+  integration:
+    name: Tests d'intégration (Docker Compose)
+    runs-on: ubuntu-latest
+    needs: [lint, unit-tests]
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "${{ env.PYTHON_VERSION }}", cache: pip}
+      - run: pip install -r requirements-dev.txt
+      - name: Configuration système et fichier .env de test
+        run: |
+          sudo sysctl -w vm.max_map_count=262144
+          cp .env.example .env
+          sed -i "s|^MONGO_PASSWORD=.*|MONGO_PASSWORD=ci$(openssl rand -hex 8)|" .env
+          sed -i "s|^REDIS_PASSWORD=.*|REDIS_PASSWORD=ci$(openssl rand -hex 8)|" .env
+          sed -i "s|^SECRET_KEY=.*|SECRET_KEY=$(openssl rand -hex 32)|" .env
+          sed -i "s|^ADMIN_PASSWORD=.*|ADMIN_PASSWORD=ci-admin-$(openssl rand -hex 6)|" .env
+          sed -i "s|^ANALYST_PASSWORD=.*|ANALYST_PASSWORD=ci-analyst-$(openssl rand -hex 6)|" .env
+      - name: Démarrer la pile
+        run: |
+          docker compose up -d elasticsearch mongo redis
+          for i in $(seq 1 60); do
+            curl -sf localhost:9200/_cluster/health >/dev/null && break; sleep 5
+          done
+          curl -sf -X PUT localhost:9200/_index_template/security_logs -H 'Content-Type: application/json' -d @elasticsearch/security_logs_template.json
+          docker compose up -d --build
+      - name: Attendre l'application
+        run: |
+          for i in $(seq 1 90); do
+            curl -sf localhost:8000/health >/dev/null && exit 0; sleep 5
+          done
+          docker compose ps; docker compose logs --tail=80; exit 1
+      - name: pytest (intégration)
+        run: pytest -m integration -q
+      - name: Journaux Docker en cas d'échec
+        if: failure()
+        run: docker compose logs --tail=200
+      - name: Arrêt et nettoyage
+        if: always()
+        run: docker compose down -v
+
+  # 4. Image Docker de l'application (et 5. publication dans le registre GitHub sur main et sur les tags)
+  build-image:
+    name: Image Docker
+    runs-on: ubuntu-latest
+    needs: [integration]
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Connexion au registre (main et tags seulement)
+        if: github.event_name != 'pull_request'
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.IMAGE }}
+          tags: |
+            type=sha
+            type=ref,event=tag
+            type=raw,value=latest,enable={{is_default_branch}}
+      - uses: docker/build-push-action@v6
+        with:
+          context: ./webapp
+          push: ${{ github.event_name != 'pull_request' }}
+          tags: ${{ steps.meta.outputs.tags }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  # Qualité du code (SonarCloud) : s'exécute seulement si le secret SONAR_TOKEN existe
+  sonar:
+    name: SonarCloud (quality gate)
+    runs-on: ubuntu-latest
+    needs: [unit-tests]
+    env:
+      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/download-artifact@v4
+        if: env.SONAR_TOKEN != ''
+        with: {name: coverage-report}
+      - uses: SonarSource/sonarqube-scan-action@v5
+        if: env.SONAR_TOKEN != ''
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+
+  # 6. Déploiement automatique en staging (branche main) : seulement si la variable STAGING_HOST est définie
+  deploy-staging:
+    name: Déploiement staging
+    runs-on: ubuntu-latest
+    needs: [build-image]
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push' && vars.STAGING_HOST != ''
+    environment: staging
+    steps:
+      - uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ vars.STAGING_HOST }}
+          username: ${{ secrets.STAGING_USER }}
+          key: ${{ secrets.STAGING_SSH_KEY }}
+          script: cd ${{ vars.STAGING_PATH }} && ./scripts/deploy.sh main
+
+  # Production : manuelle (bouton « Run workflow ») ou sur un tag vX.Y.Z
+  deploy-production:
+    name: Déploiement production
+    runs-on: ubuntu-latest
+    needs: [build-image]
+    if: (startsWith(github.ref, 'refs/tags/v') || inputs.deploy_production) && vars.PRODUCTION_HOST != ''
+    environment: production
+    steps:
+      - uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ vars.PRODUCTION_HOST }}
+          username: ${{ secrets.PRODUCTION_USER }}
+          key: ${{ secrets.PRODUCTION_SSH_KEY }}
+          script: cd ${{ vars.PRODUCTION_PATH }} && ./scripts/deploy.sh ${{ github.ref_name }}
