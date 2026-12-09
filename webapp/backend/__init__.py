@@ -1,16 +1,19 @@
 """Package backend : fabrique de l'application Flask (pattern « application factory »)."""
 import logging
 
-from flask import Flask, jsonify
+from flask import Flask, jsonify, request
 from werkzeug.exceptions import RequestEntityTooLarge
 
 from . import extensions
 from .config import Config
 from .errors import init_errors
-from .routes import alerts, api, auth, docs, health, pages, search, upload
+from .routes import alerts, api, audit, auth, blocklist, docs, health, pages, reports, search, stream, upload
 from .security import init_security
 from .services import alerts as alerts_svc
+from .services import audit as audit_svc
 from .services import auth as auth_svc
+from .services import stream as stream_svc
+from .services import blocklist as blocklist_svc
 
 
 def create_app(overrides=None):
@@ -41,8 +44,22 @@ def create_app(overrides=None):
         try:
             alerts_svc.ensure_indexes()
             alerts_svc.ensure_rules()
+            audit_svc.ensure_indexes()
+            blocklist_svc.ensure_indexes()
         except Exception as exc:
             logging.getLogger(__name__).warning("alert setup skipped: %s", type(exc).__name__)
+    # Compteur de requêtes en cours (métrique « requêtes actives ») : déclaré avant le contrôle d'accès
+
+    @app.before_request
+    def _count_active():
+        if not request.path.startswith("/ws/"):
+            stream_svc.request_started()
+
+    @app.teardown_request
+    def _count_done(_exc):
+        if not request.path.startswith("/ws/"):
+            stream_svc.request_finished()
+
     init_security(app)
     init_errors(app)
 
@@ -56,6 +73,11 @@ def create_app(overrides=None):
     app.register_blueprint(auth.bp)
     app.register_blueprint(pages.bp)
     app.register_blueprint(alerts.bp)
+    app.register_blueprint(audit.bp)
+    app.register_blueprint(reports.bp)
+    app.register_blueprint(blocklist.bp)
+    app.register_blueprint(stream.bp)
+    stream.sock.init_app(app)
     app.register_blueprint(upload.bp)
     app.register_blueprint(search.bp)
     app.register_blueprint(api.bp)

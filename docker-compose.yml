@@ -36,12 +36,52 @@ services:
       retries: 30
       start_period: 60s
 
+  # Broker Kafka (mode KRaft, un seul nœud) : reçoit le flux d'événements avant Logstash
+  kafka:
+    image: apache/kafka:3.8.1
+    container_name: kafka
+    restart: unless-stopped
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+      KAFKA_LOG_RETENTION_HOURS: 24
+      KAFKA_HEAP_OPTS: -Xms256m -Xmx512m
+    networks: [elk-net]
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092 > /dev/null 2>&1"]
+      interval: 15s
+      timeout: 10s
+      retries: 20
+      start_period: 30s
+
+  # Crée le topic du flux puis s'arrête
+  kafka-init:
+    image: apache/kafka:3.8.1
+    container_name: kafka-init
+    restart: "no"
+    command: ["/opt/kafka/bin/kafka-topics.sh", "--bootstrap-server", "kafka:9092", "--create", "--if-not-exists",
+              "--topic", "securelog.events", "--partitions", "1", "--replication-factor", "1"]
+    networks: [elk-net]
+    depends_on:
+      kafka: {condition: service_healthy}
+
   logstash:
     image: docker.elastic.co/logstash/logstash:8.19.23
     container_name: logstash
     restart: unless-stopped
     environment:
-      - LS_JAVA_OPTS=-Xms256m -Xmx256m
+      - LS_JAVA_OPTS=-Xms384m -Xmx384m
       - XPACK_MONITORING_ENABLED=false
     volumes:
       - ./logstash/config/pipelines.yml:/usr/share/logstash/config/pipelines.yml:ro
@@ -51,6 +91,7 @@ services:
     networks: [elk-net]
     depends_on:
       elasticsearch: {condition: service_healthy}
+      kafka-init: {condition: service_completed_successfully}
     healthcheck:
       test: ["CMD-SHELL", "curl -sf http://localhost:9600 > /dev/null"]
       interval: 20s
@@ -104,6 +145,16 @@ services:
       ADMIN_PASSWORD: ${ADMIN_PASSWORD}
       ANALYST_EMAIL: ${ANALYST_EMAIL}
       ANALYST_PASSWORD: ${ANALYST_PASSWORD}
+      DISCORD_WEBHOOK_URL: ${DISCORD_WEBHOOK_URL:-}
+      ALERT_WEBHOOK_URL: ${ALERT_WEBHOOK_URL:-}
+      ALERT_WEBHOOK_SECRET: ${ALERT_WEBHOOK_SECRET:-}
+      BLOCK_THRESHOLD: ${BLOCK_THRESHOLD:-5}
+      BLOCK_MINUTES: ${BLOCK_MINUTES:-60}
+      TRUSTED_IPS: ${TRUSTED_IPS:-}
+      BLOCK_PRIVATE_IPS: ${BLOCK_PRIVATE_IPS:-false}
+      KAFKA_BOOTSTRAP: kafka:9092
+      KAFKA_TOPIC: securelog.events
+      INGEST_PER_MINUTE: ${INGEST_PER_MINUTE:-3000}
     ports: ["8000:8000"]
     volumes: [./data:/data]          # read-write: Flask will save uploads here in week 4
     networks: [elk-net]
@@ -116,6 +167,47 @@ services:
       interval: 15s
       timeout: 5s
       retries: 5
+
+  # Analyse périodique des règles d'alerte (même image que webapp, autre commande)
+  alert-worker:
+    build: ./webapp
+    container_name: alert-worker
+    restart: unless-stopped
+    command: ["python", "worker.py"]
+    environment:
+      ES_HOST: http://elasticsearch:9200
+      MONGO_URI: mongodb://${MONGO_USER}:${MONGO_PASSWORD}@mongo:27017/?authSource=admin
+      REDIS_HOST: redis
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+      SECRET_KEY: ${SECRET_KEY}
+      DISCORD_WEBHOOK_URL: ${DISCORD_WEBHOOK_URL:-}
+      ALERT_WEBHOOK_URL: ${ALERT_WEBHOOK_URL:-}
+      ALERT_WEBHOOK_SECRET: ${ALERT_WEBHOOK_SECRET:-}
+      BLOCK_THRESHOLD: ${BLOCK_THRESHOLD:-5}
+      BLOCK_MINUTES: ${BLOCK_MINUTES:-60}
+      TRUSTED_IPS: ${TRUSTED_IPS:-}
+      BLOCK_PRIVATE_IPS: ${BLOCK_PRIVATE_IPS:-false}
+      ALERT_INTERVAL_SECONDS: ${ALERT_INTERVAL_SECONDS:-60}
+    networks: [elk-net]
+    depends_on:
+      elasticsearch: {condition: service_healthy}
+      mongo: {condition: service_healthy}
+      redis: {condition: service_healthy}
+
+  # Générateur de flux de démonstration (à la demande) : docker compose --profile demo up -d log-generator
+  log-generator:
+    build: ./scripts
+    container_name: log-generator
+    restart: "no"
+    profiles: ["demo"]
+    environment:
+      KAFKA_BOOTSTRAP: kafka:9092
+      KAFKA_TOPIC: securelog.events
+      GEN_RATE: ${GEN_RATE:-2}
+      GEN_BURST_EVERY: ${GEN_BURST_EVERY:-90}
+    networks: [elk-net]
+    depends_on:
+      kafka-init: {condition: service_completed_successfully}
 
 networks:
   elk-net:

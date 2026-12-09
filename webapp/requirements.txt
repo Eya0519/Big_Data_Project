@@ -3,3 +3,5 @@ gunicorn==22.0.0
 pymongo==4.8.0
 redis==5.0.8
 elasticsearch>=8.13,<9
+flask-sock==0.7.0
+kafka-python-ng==2.2.3

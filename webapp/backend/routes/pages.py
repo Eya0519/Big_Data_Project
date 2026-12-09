@@ -26,6 +26,12 @@ def dashboard():
                  kibana_src=kibana.embed_url(cfg), kibana_open=kibana.open_url(cfg))
 
 
+@bp.route("/logs-direct")
+def live_page():
+    """Logs en direct : flux Kafka par WebSocket, compteurs temps réel, filtres, pause et alertes visuelles."""
+    return _page("live.html", "Logs en direct", "live")
+
+
 @bp.route("/analyses")
 def analyses():
     """Tableau de bord Kibana en pleine page (visualisations analytiques)."""
@@ -64,6 +70,14 @@ def rules_page():
     return _page("rules.html", "Règles de sécurité", "rules")
 
 
+@bp.route("/ip-bloquees")
+def blocklist_page():
+    """Adresses IP bloquées : liste, blocage manuel et déblocage (administrateur uniquement)."""
+    if g.user["role"] != "admin":
+        return error_page(403)
+    return _page("blocklist.html", "IP bloquées", "blocklist")
+
+
 @bp.route("/profil")
 def profile_page():
     """Profil : informations du compte, changement de mot de passe, activité récente, comptes (admin)."""
@@ -76,3 +90,19 @@ def users_page():
     if g.user["role"] != "admin":
         return error_page(403)
     return _page("users.html", "Utilisateurs", "users")
+
+
+@bp.route("/audit")
+def audit_page():
+    """Journal d'audit : qui a fait quoi et quand, avec filtres et export CSV (administrateur uniquement)."""
+    if g.user["role"] != "admin":
+        return error_page(403)
+    return _page("audit.html", "Journal d'audit", "audit")
+
+
+@bp.route("/rapports")
+def reports_page():
+    """Rapport mensuel de conformité, consultable et imprimable (administrateur uniquement)."""
+    if g.user["role"] != "admin":
+        return error_page(403)
+    return _page("reports.html", "Rapport mensuel", "reports")

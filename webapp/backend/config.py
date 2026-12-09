@@ -44,3 +44,30 @@ class Config:
     KIBANA_PUBLIC_URL = os.environ.get("KIBANA_PUBLIC_URL", "http://localhost:5601")
     # Le tableau de bord Kibana affiché est celui dont le titre contient ce texte
     KIBANA_DASHBOARD_TITLE = os.environ.get("KIBANA_DASHBOARD_TITLE", "SecureLog")
+
+    # --- Alertes : notifications et analyse périodique ------------------------------------
+    # Webhook Discord (secret, à définir dans .env) ; vide = notifications désactivées
+    DISCORD_WEBHOOK_URL = os.environ.get("DISCORD_WEBHOOK_URL", "")
+    # Webhook générique (secret) : reçoit chaque alerte en JSON ; vide = désactivé.
+    # Si ALERT_WEBHOOK_SECRET est défini, chaque envoi est signé (en-tête X-SecureLog-Signature, HMAC-SHA256).
+    ALERT_WEBHOOK_URL = os.environ.get("ALERT_WEBHOOK_URL", "")
+    ALERT_WEBHOOK_SECRET = os.environ.get("ALERT_WEBHOOK_SECRET", "")
+    # Pause (secondes) entre deux analyses du worker d'alertes
+    ALERT_INTERVAL_SECONDS = int(os.environ.get("ALERT_INTERVAL_SECONDS", "60"))
+
+    # --- Blocage automatique d'adresses IP ------------------------------------------------
+    # Échecs de connexion depuis une même IP avant blocage (scénario C : 5)
+    BLOCK_THRESHOLD = int(os.environ.get("BLOCK_THRESHOLD", "5"))
+    # Durée d'un blocage automatique, en minutes
+    BLOCK_MINUTES = int(os.environ.get("BLOCK_MINUTES", "60"))
+    # Adresses jamais bloquées automatiquement, séparées par des virgules (par exemple votre poste)
+    TRUSTED_IPS = os.environ.get("TRUSTED_IPS", "")
+    # Les adresses privées (réseau local, Docker) ne sont pas bloquées, sauf si cette option vaut « true »
+    BLOCK_PRIVATE_IPS = os.environ.get("BLOCK_PRIVATE_IPS", "false").lower() == "true"
+
+    # --- Streaming (Kafka) ------------------------------------------------------------------
+    # Adresse du broker Kafka vue depuis les conteneurs et nom du topic lu par Logstash
+    KAFKA_BOOTSTRAP = os.environ.get("KAFKA_BOOTSTRAP", "kafka:9092")
+    KAFKA_TOPIC = os.environ.get("KAFKA_TOPIC", "securelog.events")
+    # Événements acceptés par minute et par compte sur POST /api/v1/ingest (limitation de débit, Redis)
+    INGEST_PER_MINUTE = int(os.environ.get("INGEST_PER_MINUTE", "3000"))

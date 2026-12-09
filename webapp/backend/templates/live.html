@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="head-row">
+  <div><h1>Logs en direct</h1><p class="sub">Les événements publiés dans Kafka arrivent ici sans actualiser la page.</p></div>
+  <span id="conn" class="pill warn" role="status" aria-live="polite">Connexion…</span>
+</div>
+<div id="msg" class="error-box" role="alert" hidden></div>
+
+<section class="cards" aria-label="Compteurs en direct">
+  <div class="card"><span class="k">Logs par seconde</span><strong id="m-rate">–</strong><small class="muted">moyenne sur 10 s</small></div>
+  <div class="card"><span class="k">Erreurs par minute</span><strong id="m-err" class="bad">–</strong><small class="muted">niveau « élevé »</small></div>
+  <div class="card"><span class="k">Utilisateurs connectés</span><strong id="m-users">–</strong><small class="muted">au flux en direct</small></div>
+  <div class="card"><span class="k">Requêtes actives</span><strong id="m-active">–</strong><small id="m-streamed" class="muted"></small></div>
+</section>
+
+<section class="card panel">
+  <h2>Débit (logs par seconde)</h2>
+  <div class="chart"><canvas id="rate-chart" role="img" aria-label="Logs par seconde sur les deux dernières minutes"></canvas></div>
+</section>
+
+<section class="card panel">
+  <div class="sec-head">
+    <h2>Flux</h2>
+    <div class="inline-filters">
+      <select id="f-level" class="field small" aria-label="Niveau"><option value="">Tous les niveaux</option><option value="eleve">Élevé</option><option value="moyen">Moyen</option><option value="faible">Faible</option></select>
+      <input id="f-service" class="field small" type="search" placeholder="Service" aria-label="Service">
+      <input id="f-text" class="field small" type="search" placeholder="Texte libre" aria-label="Texte libre">
+      <button type="button" id="pause" class="btn ghost">Pause</button>
+      <button type="button" id="clear" class="btn ghost">Vider</button>
+    </div>
+  </div>
+  <div class="inline-filters opts">
+    <label class="inline-label"><input id="o-notif" type="checkbox"> Notifications du bureau</label>
+    <label class="inline-label"><input id="o-sound" type="checkbox"> Son d'alerte</label>
+    <small id="buffered" class="muted"></small>
+  </div>
+  <div class="table-wrap tail" id="tail-wrap">
+    <table>
+      <thead><tr><th>Heure</th><th>Niveau</th><th>Service</th><th>IP</th><th>Message</th></tr></thead>
+      <tbody id="rows"><tr><td colspan="5" class="muted">En attente d'événements… Lancez le générateur : <code>docker compose --profile demo up -d log-generator</code></td></tr></tbody>
+    </table>
+  </div>
+  <p class="note">Seuls les 200 derniers événements affichés sont conservés. Les fichiers importés ne passent pas par ce flux : retrouvez-les dans « Recherche des logs ».</p>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='vendor/chart.umd.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/live.js') }}"></script>{% endblock %}

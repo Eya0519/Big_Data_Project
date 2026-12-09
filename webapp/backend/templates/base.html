@@ -15,6 +15,7 @@
       <a href="/import" class="{{ 'active' if active == 'import' }}">Importer des logs</a>
       <a href="/recherche" class="{{ 'active' if active == 'search' }}">Recherche des logs</a>
       <a href="/historique" class="{{ 'active' if active == 'history' }}">Historique des recherches</a>
+      <a href="/logs-direct" class="{{ 'active' if active == 'live' }}">Logs en direct</a>
       <a href="/analyses" class="{{ 'active' if active == 'analyses' }}">Analyses (Kibana)</a>
       <p class="nav-title">Sécurité</p>
       <a href="/alertes" class="{{ 'active' if active == 'alerts' }}">Alertes</a>
@@ -22,6 +23,9 @@
       {% if role == 'admin' %}
       <p class="nav-title">Administration</p>
       <a href="/utilisateurs" class="{{ 'active' if active == 'users' }}">Utilisateurs</a>
+      <a href="/ip-bloquees" class="{{ 'active' if active == 'blocklist' }}">IP bloquées</a>
+      <a href="/audit" class="{{ 'active' if active == 'audit' }}">Journal d'audit</a>
+      <a href="/rapports" class="{{ 'active' if active == 'reports' }}">Rapport mensuel</a>
       {% endif %}
       <p class="nav-title">Compte</p>
       <a href="/profil" class="{{ 'active' if active == 'profile' }}">Profil</a>
@@ -37,6 +41,17 @@
       <nav class="crumbs" aria-label="Fil d'Ariane">
         <a href="/dashboard">Accueil</a>{% for c in crumbs %} / <span>{{ c }}</span>{% endfor %}
       </nav>
+      <div class="bell" id="bell">
+        <button type="button" id="bell-btn" class="bell-btn" aria-label="Notifications" aria-haspopup="true" aria-expanded="false" aria-controls="bell-panel">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 3a6 6 0 0 0-6 6v3.6L4.4 16a1 1 0 0 0 .9 1.5h13.4a1 1 0 0 0 .9-1.5L18 12.6V9a6 6 0 0 0-6-6zm-2 16a2 2 0 0 0 4 0z" fill="currentColor"/></svg>
+          <span id="bell-count" class="bell-count" hidden>0</span>
+        </button>
+        <div id="bell-panel" class="bell-panel" role="region" aria-label="Notifications" hidden>
+          <div class="bell-head"><strong>Notifications</strong><button type="button" id="bell-all" class="link-btn">Tout marquer comme lu</button></div>
+          <ul id="bell-list" class="bell-list"><li class="muted">Chargement…</li></ul>
+          <a class="bell-foot" href="/alertes">Voir toutes les alertes</a>
+        </div>
+      </div>
       <div class="who" title="{{ user_email }}">
         <span>{{ role_label }}</span><span class="avatar" aria-hidden="true">{{ initial }}</span>
       </div>
@@ -46,6 +61,7 @@
     </main>
     {% include "_footer.html" %}
   </div>
+  <script src="{{ url_for('static', filename='js/notifications.js') }}"></script>
   {% block scripts %}{% endblock %}
 </body>
 </html>
