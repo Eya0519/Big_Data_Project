@@ -24,6 +24,14 @@ tags:
     description: Recherche d'événements et historique des recherches
   - name: Logs
     description: Consultation des événements
+  - name: Streaming
+    description: Flux d'événements en continu (Kafka, WebSocket, métriques en direct)
+  - name: Blocage d'IP
+    description: Adresses IP bloquées après des échecs répétés (administrateur)
+  - name: Notifications
+    description: Cloche de l'application et canaux externes (Discord, webhook)
+  - name: Audit et rapports
+    description: Journal d'audit et rapport mensuel de conformité (administrateur)
   - name: Statistiques
     description: Indicateurs pour le tableau de bord
   - name: Authentification
@@ -687,6 +695,36 @@ paths:
                     type: object
                     additionalProperties:
                       type: integer
+                  mttr_minutes:
+                    type: number
+                    nullable: true
+                    description: Délai moyen de résolution en minutes (création de l'alerte → résolution) ; null sans alerte résolue.
+                  worker:
+                    type: object
+                    nullable: true
+                    description: Dernier passage du worker d'analyse automatique (null s'il n'a rien enregistré récemment).
+                    properties:
+                      at:
+                        type: string
+                      ok:
+                        type: boolean
+                      interval:
+                        type: integer
+                      error:
+                        type: string
+                        nullable: true
+                      new:
+                        type: integer
+                      notified:
+                        type: integer
+                      in_app:
+                        type: integer
+                  discord_configured:
+                    type: boolean
+                    description: Vrai si un webhook Discord est configuré (l'adresse n'est jamais renvoyée).
+                  webhook_configured:
+                    type: boolean
+                    description: Vrai si le webhook générique est configuré (l'adresse n'est jamais renvoyée).
 
   /api/v1/alerts/analyze:
     post:
@@ -714,6 +752,12 @@ paths:
                           type: integer
                         new:
                           type: integer
+                        notified:
+                          type: integer
+                          description: Notifications externes (Discord, webhook) envoyées pendant cette analyse.
+                        in_app:
+                          type: integer
+                          description: Notifications créées dans l'application (cloche).
                   summary:
                     type: object
                     additionalProperties: true
@@ -787,6 +831,7 @@ paths:
       description: |
         Réservé au rôle `admin`. Paramètres acceptés : `threshold` (2 à 100) et `window_minutes` (1 à 1440) pour
         `failed_logins`, `authorized_countries` (1 à 50 noms de pays, en anglais) pour `unauthorized_country`.
+        `cooldown_minutes` (0 à 1440) règle le délai avant qu'une alerte déjà notifiée soit renotifiée.
       parameters:
         - name: key
           in: path
@@ -803,6 +848,10 @@ paths:
               properties:
                 enabled:
                   type: boolean
+                cooldown_minutes:
+                  type: integer
+                  minimum: 0
+                  maximum: 1440
                 params:
                   type: object
                   additionalProperties: true
@@ -821,6 +870,584 @@ paths:
           $ref: "#/components/responses/BadRequest"
         "404":
           $ref: "#/components/responses/NotFound"
+
+  /api/v1/rules/{key}/test:
+    post:
+      tags: [Alertes]
+      summary: Tester une règle à blanc (administrateur)
+      description: |
+        Réservé au rôle `admin`. Indique combien d'alertes la règle créerait sur les événements indexés, avec ses
+        paramètres actuels ou ceux proposés dans `params` (sans les enregistrer). Ne crée aucune alerte et n'envoie
+        aucune notification : sert à vérifier un réglage avant de l'enregistrer ou d'activer la règle.
+      parameters:
+        - name: key
+          in: path
+          required: true
+          schema:
+            type: string
+            enum: [failed_logins, unauthorized_country, intrusion_attempt]
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                params:
+                  type: object
+                  additionalProperties: true
+                  example: {threshold: 3}
+      responses:
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "200":
+          description: Résultat de l'essai.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  rule:
+                    type: string
+                  params:
+                    type: object
+                    additionalProperties: true
+                  detected:
+                    type: integer
+                  already_known:
+                    type: integer
+                  would_create:
+                    type: integer
+                  samples:
+                    type: array
+                    description: Les 5 alertes les plus graves.
+                    items:
+                      type: object
+                      properties:
+                        ip:
+                          type: string
+                        severity:
+                          type: string
+                        count:
+                          type: integer
+                        description:
+                          type: string
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /api/v1/rules/{key}/silence:
+    post:
+      tags: [Alertes]
+      summary: Mettre une règle en sourdine (administrateur)
+      description: |
+        Réservé au rôle `admin`. Pendant la sourdine, la règle continue de créer des alertes mais n'envoie aucune
+        notification ; les alertes créées entre-temps sont notifiées à la fin de la sourdine.
+      parameters:
+        - name: key
+          in: path
+          required: true
+          schema:
+            type: string
+            enum: [failed_logins, unauthorized_country, intrusion_attempt]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [minutes]
+              properties:
+                minutes:
+                  type: integer
+                  minimum: 1
+                  maximum: 10080
+                  example: 60
+      responses:
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "200":
+          description: Règle avec sa date de fin de sourdine.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Rule"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    delete:
+      tags: [Alertes]
+      summary: Réactiver les notifications d'une règle (administrateur)
+      parameters:
+        - name: key
+          in: path
+          required: true
+          schema:
+            type: string
+            enum: [failed_logins, unauthorized_country, intrusion_attempt]
+      responses:
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "200":
+          description: Règle sans sourdine.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Rule"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /api/v1/notifications:
+    get:
+      tags: [Notifications]
+      summary: Notifications de l'application (cloche)
+      description: |
+        Notifications créées par le moteur d'alertes (une par nouvelle alerte, plus un rappel quand une alerte grossit
+        après le délai de la règle), les plus récentes d'abord. L'état `read` est propre au compte connecté.
+      parameters:
+        - name: unread
+          in: query
+          description: Mettre `1` pour ne lister que les notifications non lues du compte.
+          schema:
+            type: string
+            enum: ["0", "1"]
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+      responses:
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "200":
+          description: Notifications et nombre total de non lues du compte.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  notifications:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Notification"
+                  unread:
+                    type: integer
+
+  /api/v1/notifications/read-all:
+    post:
+      tags: [Notifications]
+      summary: Tout marquer comme lu (compte connecté)
+      responses:
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "200":
+          description: Nombre de notifications marquées.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  marked:
+                    type: integer
+                  unread:
+                    type: integer
+
+  /api/v1/notifications/{notification_id}/read:
+    post:
+      tags: [Notifications]
+      summary: Marquer une notification comme lue (compte connecté)
+      parameters:
+        - name: notification_id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "200":
+          description: Notification lue ; nombre de non lues restantes.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  unread:
+                    type: integer
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /api/v1/notifications/test:
+    post:
+      tags: [Notifications]
+      summary: Tester les canaux externes (administrateur)
+      description: |
+        Réservé au rôle `admin`. Envoie un message de test sur chaque canal externe configuré : Discord
+        (`DISCORD_WEBHOOK_URL`) et/ou webhook générique (`ALERT_WEBHOOK_URL`). Les adresses ne sont jamais renvoyées.
+      responses:
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "200":
+          description: Messages envoyés.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  sent:
+                    type: boolean
+                  channels:
+                    type: array
+                    items:
+                      type: string
+                      enum: [discord, webhook]
+        "400":
+          description: Aucun canal configuré.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "502":
+          description: Un canal a refusé le message ou est injoignable (`failed` liste les canaux en échec).
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /api/v1/ingest:
+    post:
+      tags: [Streaming]
+      summary: Publier des événements dans Kafka (flux continu)
+      description: |
+        Chaque événement est validé puis publié dans le topic Kafka `securelog.events`. Le pipeline Logstash `kafka`
+        l'indexe dans Elasticsearch (index mensuel `security_logs-AAAA.MM`), en moins d'une seconde en général.
+        Limité à `INGEST_PER_MINUTE` événements par minute et par compte.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              oneOf:
+                - $ref: "#/components/schemas/StreamEvent"
+                - type: object
+                  properties:
+                    events:
+                      type: array
+                      minItems: 1
+                      maxItems: 500
+                      items: {$ref: "#/components/schemas/StreamEvent"}
+      responses:
+        "202":
+          description: Événements publiés.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  published: {type: integer}
+                  topic: {type: string, example: securelog.events}
+        "400": {description: Événement invalide.}
+        "401": {description: Authentification requise.}
+        "429": {description: Quota par minute dépassé.}
+        "503": {description: Kafka indisponible.}
+  /api/v1/stream/status:
+    get:
+      tags: [Streaming]
+      summary: État du lien avec Kafka
+      responses:
+        "200":
+          description: Kafka joignable ou non, nombre de navigateurs connectés au flux.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  kafka:
+                    type: object
+                    properties:
+                      up: {type: boolean}
+                      topic: {type: string}
+                      bootstrap: {type: string}
+                  clients: {type: integer}
+        "401": {description: Authentification requise.}
+  /api/v1/stream/metrics:
+    get:
+      tags: [Streaming]
+      summary: Compteurs en direct
+      description: Logs par seconde (moyenne sur 10 s), logs et erreurs (niveau « eleve ») de la dernière minute, utilisateurs connectés au flux, requêtes en cours. Mis en cache 2 secondes.
+      responses:
+        "200":
+          description: Compteurs.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  logs_per_sec: {type: number}
+                  logs_last_min: {type: integer}
+                  errors_last_min: {type: integer}
+                  events_5min: {type: integer}
+                  clients: {type: integer}
+                  active_requests: {type: integer}
+                  available: {type: boolean, description: "Faux si Elasticsearch ne répond pas."}
+        "401": {description: Authentification requise.}
+  /api/v1/blocklist:
+    get:
+      tags: [Blocage d'IP]
+      summary: Adresses IP bloquées (administrateur)
+      description: |
+        Réservé au rôle `admin`. Une IP est bloquée après `BLOCK_THRESHOLD` échecs de connexion (5 par défaut) depuis
+        l'application, quand le moteur d'alertes détecte une force brute dans les logs, ou à la main. Les adresses
+        locales, de confiance et privées ne sont jamais bloquées automatiquement.
+      parameters:
+        - {name: active, in: query, schema: {type: string, enum: ["1", "true"]}, description: "Seulement les blocages en cours."}
+      responses:
+        "200":
+          description: Liste des blocages et compteurs.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  blocked:
+                    type: array
+                    items: {$ref: "#/components/schemas/BlockedIp"}
+                  active: {type: integer}
+                  auto: {type: integer, description: "Blocages en cours qui ne sont pas manuels."}
+                  total: {type: integer}
+                  threshold: {type: integer}
+                  default_minutes: {type: integer}
+        "401": {description: Authentification requise.}
+        "403": {description: Rôle insuffisant.}
+    post:
+      tags: [Blocage d'IP]
+      summary: Bloquer une IP à la main (administrateur)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [ip]
+              properties:
+                ip: {type: string, example: 93.184.216.34}
+                reason: {type: string, maxLength: 200}
+                minutes: {type: integer, minimum: 0, description: "Durée ; 0 = sans fin. Défaut : BLOCK_MINUTES."}
+      responses:
+        "201": {description: Adresse bloquée.}
+        "200": {description: Adresse déjà bloquée.}
+        "400": {description: "Adresse invalide, protégée (locale, de confiance) ou égale à la vôtre."}
+        "401": {description: Authentification requise.}
+        "403": {description: Rôle insuffisant.}
+  /api/v1/blocklist/{ip}:
+    delete:
+      tags: [Blocage d'IP]
+      summary: Débloquer une IP (administrateur)
+      parameters:
+        - {name: ip, in: path, required: true, schema: {type: string}}
+      responses:
+        "200": {description: Adresse débloquée.}
+        "404": {description: Cette adresse n'est pas bloquée.}
+        "401": {description: Authentification requise.}
+        "403": {description: Rôle insuffisant.}
+
+  /api/v1/audit:
+    get:
+      tags: [Audit et rapports]
+      summary: Journal d'audit (administrateur)
+      description: |
+        Réservé au rôle `admin`. Actions tracées : connexions, déconnexions, imports, exports, règles, comptes,
+        changements de statut d'alerte… Du plus récent au plus ancien. Les mots de passe n'y figurent jamais.
+      parameters:
+        - name: event
+          in: query
+          description: Type d'événement (par exemple `login_failure`, `export_csv`, `rule_updated`).
+          schema:
+            type: string
+        - name: email
+          in: query
+          description: Extrait de l'adresse du compte.
+          schema:
+            type: string
+        - name: ip
+          in: query
+          schema:
+            type: string
+        - name: from
+          in: query
+          description: À partir de ce jour inclus (AAAA-MM-JJ).
+          schema:
+            type: string
+            format: date
+        - name: to
+          in: query
+          description: Jusqu'à ce jour inclus (AAAA-MM-JJ).
+          schema:
+            type: string
+            format: date
+        - name: page
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: size
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 50
+      responses:
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "200":
+          description: Une page du journal.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  events:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/AuditEvent"
+                  total:
+                    type: integer
+                  page:
+                    type: integer
+                  size:
+                    type: integer
+                  pages:
+                    type: integer
+                  event_types:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        key:
+                          type: string
+                        label:
+                          type: string
+
+  /api/v1/audit/export.csv:
+    get:
+      tags: [Audit et rapports]
+      summary: Exporter le journal d'audit en CSV (administrateur)
+      description: Mêmes filtres que `/api/v1/audit`, 10 000 lignes au plus. L'export est lui-même journalisé.
+      parameters:
+        - name: event
+          in: query
+          description: Type d'événement (par exemple `login_failure`, `export_csv`, `rule_updated`).
+          schema:
+            type: string
+        - name: email
+          in: query
+          description: Extrait de l'adresse du compte.
+          schema:
+            type: string
+        - name: ip
+          in: query
+          schema:
+            type: string
+        - name: from
+          in: query
+          description: À partir de ce jour inclus (AAAA-MM-JJ).
+          schema:
+            type: string
+            format: date
+        - name: to
+          in: query
+          description: Jusqu'à ce jour inclus (AAAA-MM-JJ).
+          schema:
+            type: string
+            format: date
+      responses:
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "200":
+          description: Fichier CSV.
+          content:
+            text/csv:
+              schema:
+                type: string
+
+  /api/v1/reports/monthly:
+    get:
+      tags: [Audit et rapports]
+      summary: Rapport mensuel de conformité (administrateur)
+      description: |
+        Réservé au rôle `admin`. Synthèse d'un mois civil (UTC) : authentifications et taux de réussite, pires adresses
+        IP et pays, alertes (créées, résolues, délai moyen de résolution), imports, activité du journal d'audit et
+        points de contrôle. Chaque génération est journalisée.
+      parameters:
+        - name: month
+          in: query
+          description: Mois au format AAAA-MM (par défaut le mois en cours ; pas de mois futur).
+          schema:
+            type: string
+            example: "2026-11"
+      responses:
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "200":
+          description: Le rapport.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MonthlyReport"
+
+  /api/v1/reports/monthly.csv:
+    get:
+      tags: [Audit et rapports]
+      summary: Rapport mensuel en CSV (administrateur)
+      parameters:
+        - name: month
+          in: query
+          schema:
+            type: string
+            example: "2026-11"
+      responses:
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "200":
+          description: Le rapport à plat (rubrique, indicateur, valeur).
+          content:
+            text/csv:
+              schema:
+                type: string
 
   /api/v1/stats:
     get:
@@ -1029,6 +1656,115 @@ components:
           type: string
         alerts:
           type: integer
+        cooldown_minutes:
+          type: integer
+          description: Délai (minutes) avant qu'une alerte déjà notifiée puisse être renotifiée.
+        silenced:
+          type: boolean
+        silenced_until:
+          type: string
+          nullable: true
+          description: Fin de la sourdine des notifications (null si la règle n'est pas en sourdine).
+    Notification:
+      type: object
+      properties:
+        id:
+          type: string
+        alert_id:
+          type: string
+        title:
+          type: string
+          example: "Nouvelle alerte : Tentatives de connexion répétées"
+        message:
+          type: string
+        severity:
+          type: string
+        rule:
+          type: string
+        ip:
+          type: string
+          nullable: true
+        count:
+          type: integer
+        reminder:
+          type: boolean
+        created_at:
+          type: string
+        read:
+          type: boolean
+    AuditEvent:
+      type: object
+      properties:
+        id:
+          type: string
+        ts:
+          type: string
+        event:
+          type: string
+        label:
+          type: string
+        email:
+          type: string
+          nullable: true
+        ip:
+          type: string
+          nullable: true
+        details:
+          type: object
+          additionalProperties: true
+    MonthlyReport:
+      type: object
+      properties:
+        month:
+          type: string
+        from:
+          type: string
+        to:
+          type: string
+          description: Fin de période, exclue.
+        generated_at:
+          type: string
+        authorized_countries:
+          type: array
+          items:
+            type: string
+        auth:
+          type: object
+          properties:
+            total:
+              type: integer
+            success:
+              type: integer
+            failed:
+              type: integer
+            success_rate:
+              type: number
+              nullable: true
+            foreign:
+              type: integer
+        events:
+          type: object
+          additionalProperties: true
+        alerts:
+          type: object
+          additionalProperties: true
+        imports:
+          type: object
+          additionalProperties: true
+        audit:
+          type: object
+          additionalProperties: true
+        checks:
+          type: array
+          items:
+            type: object
+            properties:
+              label:
+                type: string
+              ok:
+                type: boolean
+              detail:
+                type: string
     Credentials:
       type: object
       required: [email, password]
@@ -1265,3 +2001,31 @@ components:
                 type: string
               count:
                 type: integer
+    BlockedIp:
+      type: object
+      properties:
+        ip: {type: string}
+        reason: {type: string}
+        source: {type: string, enum: [login, alert, manual]}
+        source_label: {type: string}
+        active: {type: boolean}
+        created_at: {type: string, format: date-time}
+        created_by: {type: string}
+        expires_at: {type: string, format: date-time, nullable: true}
+        hits: {type: integer, description: "Requêtes refusées pendant le blocage."}
+        last_hit: {type: string, format: date-time, nullable: true}
+        released_at: {type: string, format: date-time, nullable: true}
+        released_by: {type: string, nullable: true}
+    StreamEvent:
+      type: object
+      required: [ip_source, type_evenement, resultat, niveau, service, description]
+      properties:
+        timestamp: {type: string, format: date-time, description: "ISO 8601 ; par défaut l'instant de réception."}
+        ip_source: {type: string, example: 93.184.216.34}
+        utilisateur: {type: string, maxLength: 120}
+        type_evenement: {type: string, enum: [authentication, sensitive_access, firewall, intrusion_attempt, audit]}
+        resultat: {type: string, enum: [succes, echec]}
+        niveau: {type: string, enum: [faible, moyen, eleve]}
+        ressource: {type: string, maxLength: 200}
+        service: {type: string, maxLength: 80}
+        description: {type: string, maxLength: 500}
